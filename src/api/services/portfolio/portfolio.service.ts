@@ -26,10 +26,20 @@ export class PortfolioService implements IService<
     return this.listTracking(input);
   }
 
-  listTracking({ type }: PortfolioServiceInput): PortfolioServiceOutput {
+  listTracking({ type, types }: PortfolioServiceInput): PortfolioServiceOutput {
     return this.venturesService
       .getAllIncludingArchived()
-      .filter((venture) => !type || venture.type === type)
+      .filter((venture) => {
+        if (type && venture.type !== type) {
+          return false;
+        }
+
+        if (types && !types.includes(venture.type)) {
+          return false;
+        }
+
+        return true;
+      })
       .map((venture) => this.snapshotsService.tracking(venture.id));
   }
 }

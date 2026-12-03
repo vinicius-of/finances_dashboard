@@ -165,6 +165,52 @@ describe("PortfolioService.listTracking", () => {
 
     expect(venturesReader.includingArchivedCalls).toBe(1);
   });
+
+  it("filtra os ventures pela lista de tipos informada", () => {
+    const cdb = makeVenture("cdb", VentureType.CDB);
+    const lci = makeVenture("lci", VentureType.LCI);
+    const treasury = makeVenture("treasury", VentureType.TREASURY);
+    const stock = makeVenture("stock", VentureType.STOCK);
+    const { service, snapshotsReader } = createService([
+      cdb,
+      lci,
+      treasury,
+      stock,
+    ]);
+
+    const result = service.listTracking({
+      types: [VentureType.CDB, VentureType.LCI],
+    });
+
+    expect(result.map((tracking) => tracking.venture.id)).toEqual([
+      "cdb",
+      "lci",
+    ]);
+    expect(snapshotsReader.requested).toEqual(["cdb", "lci"]);
+  });
+
+  it("aplica interseção quando type e types são informados", () => {
+    const cdb = makeVenture("cdb", VentureType.CDB);
+    const lci = makeVenture("lci", VentureType.LCI);
+    const { service } = createService([cdb, lci]);
+
+    const result = service.listTracking({
+      type: VentureType.CDB,
+      types: [VentureType.CDB, VentureType.LCI],
+    });
+
+    expect(result.map((tracking) => tracking.venture.id)).toEqual(["cdb"]);
+  });
+
+  it("retorna vazio quando a lista de tipos é vazia", () => {
+    const cdb = makeVenture("cdb", VentureType.CDB);
+    const { service, snapshotsReader } = createService([cdb]);
+
+    const result = service.listTracking({ types: [] });
+
+    expect(result).toEqual([]);
+    expect(snapshotsReader.requested).toEqual([]);
+  });
 });
 
 describe("PortfolioService.execute", () => {

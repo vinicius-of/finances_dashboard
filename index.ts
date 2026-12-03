@@ -46,8 +46,8 @@ const server = Bun.serve({
     "/tesouro-direto": withRequestLog("render", (req) =>
       viewsController.index(req),
     ),
-    "/rendas-fixas": withRequestLog("render", () =>
-      viewsController.rendasFixas(),
+    "/rendas-fixas": withRequestLog("render", (req) =>
+      viewsController.rendasFixas(req),
     ),
     "/acoes": withRequestLog("render", () => viewsController.acoes()),
     "/api/health": withRequestLog("json", () =>

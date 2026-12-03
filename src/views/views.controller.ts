@@ -26,7 +26,12 @@ import type { INewVentureModalView } from "@/src/views/components/newVentureModa
 import { toastView } from "@/src/views/components/toast";
 import type { ITesouroDiretoToolbarView } from "@/src/views/components/tesouroDiretoToolbar";
 import { tesouroDireto } from "@/src/views/tesouroDireto";
-import { rendasFixas } from "@/src/views/rendasFixas";
+import { rendasFixas, RENDAS_FIXAS_TYPES } from "@/src/views/rendasFixas";
+import {
+  rendasFixasTable,
+  toRendasFixasTableRow,
+} from "@/src/views/rendasFixas/components/rendasFixasTable";
+import { rendasFixasToolbar } from "@/src/views/rendasFixas/components/rendasFixasToolbar";
 import { acoes } from "@/src/views/acoes";
 import type {
   IPageViewConfig,
@@ -108,8 +113,32 @@ export class ViewsController {
     });
   }
 
-  rendasFixas(): Response {
-    return this.render(PAGES["rendas-fixas"]);
+  rendasFixas(req?: Request): Response {
+    const page = PAGES["rendas-fixas"];
+    const url = new URL(req?.url ?? "http://localhost/rendas-fixas");
+    const state = parseToolbarState(url.searchParams);
+    const trackings = this.portfolio.listTracking({
+      types: RENDAS_FIXAS_TYPES,
+    });
+    const rows = applyToolbarState(trackings, state).map(toRendasFixasTableRow);
+
+    return this.render(page, {
+      rows,
+      toolbar: toToolbarView(trackings, state, page.href),
+      ventureModal: toNewVentureModalView("rendas-fixas"),
+      emptyMessage: hasActiveFilters(state)
+        ? "Nenhum investimento encontrado."
+        : "Nenhum investimento cadastrado.",
+      extraStyles: [
+        rendasFixasToolbar.style,
+        rendasFixasTable.style,
+        newVentureModal.style,
+        registerSnapshotModal.style,
+        deleteSnapshotModal.style,
+        archiveVentureModal.style,
+        toastView.style,
+      ],
+    });
   }
 
   acoes(): Response {

@@ -16,6 +16,7 @@ export interface IPortfolioTrackingReader {
 
 export interface PortfolioServiceInput {
   type?: VentureType;
+  types?: VentureType[];
 }
 
 export type PortfolioServiceOutput = IVentureTracking[];
