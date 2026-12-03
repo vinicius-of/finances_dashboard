@@ -56,6 +56,7 @@ const server = Bun.serve({
     },
     "/api/ventures": {
       POST: withRequestLog("json", (req) => venturesController.create(req)),
+      DELETE: withRequestLog("json", (req) => venturesController.remove(req)),
     },
     ...staticAssetRoutes,
     "/*": withRequestLog("render", () => viewsController.notFound()),

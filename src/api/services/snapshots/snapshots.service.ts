@@ -111,6 +111,8 @@ export class SnapshotsService implements IService<
   ): IVentureSnapshot {
     const existing = this.requireOwned(ventureId, id);
 
+    this.requireActiveVenture(existing.ventureId);
+
     const raw = data as unknown as Record<string, unknown>;
 
     if ("type" in raw || "movementValue" in raw) {
@@ -180,7 +182,9 @@ export class SnapshotsService implements IService<
   }
 
   softDelete(ventureId: string, id: string): IVentureSnapshot {
-    this.requireOwned(ventureId, id);
+    const existing = this.requireOwned(ventureId, id);
+
+    this.requireActiveVenture(existing.ventureId);
 
     const row = this.repository.softDelete(id);
 
@@ -192,7 +196,7 @@ export class SnapshotsService implements IService<
   }
 
   tracking(ventureId: string): IVentureTracking {
-    const venture = this.venturesReader.get(ventureId);
+    const venture = this.venturesReader.getIncludingArchived(ventureId);
 
     if (!venture) {
       throw ventureNotFound(ventureId);
@@ -209,7 +213,14 @@ export class SnapshotsService implements IService<
       snapshots: rows.map(toSnapshot),
       latestValue: latest?.currentTotalValue ?? 0,
       totalProfitabilityPercentage: latest?.profitPercentage ?? 0,
+      archived: venture.deletedAt !== null,
     };
+  }
+
+  private requireActiveVenture(ventureId: string): void {
+    if (!this.venturesReader.get(ventureId)) {
+      throw ventureNotFound(ventureId);
+    }
   }
 
   private requireOwned(ventureId: string, id: string): SelectVentureSnapshot {

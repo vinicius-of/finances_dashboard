@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import type { IFixedIncomeVenture } from "@/contracts";
 import type { ICreateVentureInput } from "@/src/api/services/ventures/ventures.types";
 import { ApiError } from "@/src/errors/ApiError";
@@ -374,5 +374,122 @@ describe("VenturesController.create", () => {
     expect(status).toBe(422);
     expect(body.statusCode).toBe(422);
     expect(body.details).toEqual({ field: "boughtAt", rule: "not_future" });
+  });
+});
+
+const deletePayload = (overrides: Record<string, unknown> = {}) => ({
+  ventureId: "venture-1",
+  ...overrides,
+});
+
+const deleteRequest = (body?: unknown) =>
+  new Request("http://localhost/api/ventures", {
+    method: "DELETE",
+    headers: { "content-type": "application/json" },
+    ...(body === undefined
+      ? {}
+      : {
+          body: typeof body === "string" ? body : JSON.stringify(body),
+        }),
+  });
+
+const createDeleter = () => {
+  const calls: string[] = [];
+  const writer = {
+    create: () => makeVenture(),
+    softDelete: (id: string) => {
+      calls.push(id);
+
+      return makeVenture({ id });
+    },
+  };
+
+  return { writer, calls };
+};
+
+describe("VenturesController.remove", () => {
+  it("arquiva com ventureId e devolve 200", async () => {
+    const { writer, calls } = createDeleter();
+    const controller = new VenturesController(writer);
+    const response = await controller.remove(deleteRequest(deletePayload()));
+    const body = (await response.json()) as ResponseBody;
+
+    expect(response.status).toBe(200);
+    expect(body.venture?.id).toBe("venture-1");
+    expect(calls).toEqual(["venture-1"]);
+  });
+
+  it("retorna 400 quando ventureId está ausente ou vazio", async () => {
+    const { writer, calls } = createDeleter();
+    const controller = new VenturesController(writer);
+
+    for (const overrides of [{ ventureId: undefined }, { ventureId: "  " }]) {
+      const response = await controller.remove(
+        deleteRequest(deletePayload(overrides)),
+      );
+      const body = (await response.json()) as IErrorBody;
+
+      expect(response.status).toBe(400);
+      expect(body.details?.field).toBe("ventureId");
+    }
+
+    expect(calls).toHaveLength(0);
+  });
+
+  it("retorna 400 quando o corpo não é JSON válido", async () => {
+    const { writer } = createDeleter();
+    const controller = new VenturesController(writer);
+    const response = await controller.remove(deleteRequest("{nao-json"));
+    const body = (await response.json()) as IErrorBody;
+
+    expect(response.status).toBe(400);
+    expect(body.details?.field).toBe("body");
+  });
+
+  it("propaga 404 do service e registra log de manutenção", async () => {
+    const errorSpy = spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      const { writer } = createDeleter();
+      const controller = new VenturesController({
+        ...writer,
+        softDelete: () => {
+          throw new ApiError(404, "Venture não encontrada", {
+            id: "venture-1",
+          });
+        },
+      });
+      const response = await controller.remove(deleteRequest(deletePayload()));
+      const body = (await response.json()) as IErrorBody;
+      const logged = errorSpy.mock.calls.flat().join(" ");
+
+      expect(response.status).toBe(404);
+      expect(body.message).toBe("Venture não encontrada");
+      expect(logged).toContain("venture-1");
+      expect(logged).toContain("404");
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("registra log e repropaga erro inesperado", async () => {
+    const errorSpy = spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      const { writer } = createDeleter();
+      const controller = new VenturesController({
+        ...writer,
+        softDelete: () => {
+          throw new Error("boom");
+        },
+      });
+
+      await expect(
+        controller.remove(deleteRequest(deletePayload())),
+      ).rejects.toThrow("boom");
+      expect(errorSpy).toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });

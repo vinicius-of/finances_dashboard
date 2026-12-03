@@ -7,9 +7,10 @@ import type {
   PortfolioServiceOutput,
 } from "./portfolio.types";
 
-export class PortfolioService
-  implements IService<PortfolioServiceInput, PortfolioServiceOutput>
-{
+export class PortfolioService implements IService<
+  PortfolioServiceInput,
+  PortfolioServiceOutput
+> {
   private readonly venturesService: IPortfolioVenturesReader;
   private readonly snapshotsService: IPortfolioSnapshotsReader;
 
@@ -27,7 +28,7 @@ export class PortfolioService
 
   listTracking({ type }: PortfolioServiceInput): PortfolioServiceOutput {
     return this.venturesService
-      .getAll()
+      .getAllIncludingArchived()
       .filter((venture) => !type || venture.type === type)
       .map((venture) => this.snapshotsService.tracking(venture.id));
   }

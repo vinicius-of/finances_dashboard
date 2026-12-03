@@ -1,5 +1,8 @@
 import { IndexerType, VentureType } from "@/contracts";
-import type { IParsedVenturePayload } from "./ventures.controller.types";
+import type {
+  IParsedVentureDeletePayload,
+  IParsedVenturePayload,
+} from "./ventures.controller.types";
 import { invalidField } from "./ventures.errors";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -40,10 +43,7 @@ const parseDate = (value: unknown, field: string): Date => {
   return date;
 };
 
-const parseOptionalDate = (
-  value: unknown,
-  field: string,
-): Date | undefined => {
+const parseOptionalDate = (value: unknown, field: string): Date | undefined => {
   if (value === undefined || value === null || value === "") {
     return undefined;
   }
@@ -189,5 +189,21 @@ export const parseVenturePayload = (raw: unknown): IParsedVenturePayload => {
       "source",
       "source é obrigatório para renda fixa",
     ),
+  };
+};
+
+export const parseVentureDeletePayload = (
+  raw: unknown,
+): IParsedVentureDeletePayload => {
+  if (!isRecord(raw)) {
+    throw invalidField("body", "object", "Payload inválido");
+  }
+
+  return {
+    ventureId: parseRequiredText(
+      raw.ventureId,
+      "ventureId",
+      "ventureId é obrigatório",
+    ).trim(),
   };
 };

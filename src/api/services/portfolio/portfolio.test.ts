@@ -40,13 +40,19 @@ const makeTracking = (venture: Venture): IVentureTracking => ({
   snapshots: [],
   latestValue: 0,
   totalProfitabilityPercentage: 0,
+  archived: false,
 });
 
 const createVenturesReader = (ventures: Venture[]) => {
   const reader = {
     calls: 0,
+    includingArchivedCalls: 0,
     getAll: (): Venture[] => {
       reader.calls += 1;
+      return ventures;
+    },
+    getAllIncludingArchived: (): Venture[] => {
+      reader.includingArchivedCalls += 1;
       return ventures;
     },
   };
@@ -150,6 +156,15 @@ describe("PortfolioService.listTracking", () => {
     expect(result).toEqual([]);
     expect(snapshotsReader.requested).toEqual([]);
   });
+
+  it("lê a lista incluindo investimentos arquivados", () => {
+    const treasury = makeVenture("treasury", VentureType.TREASURY);
+    const { service, venturesReader } = createService([treasury]);
+
+    service.listTracking({ type: VentureType.TREASURY });
+
+    expect(venturesReader.includingArchivedCalls).toBe(1);
+  });
 });
 
 describe("PortfolioService.execute", () => {
@@ -160,8 +175,6 @@ describe("PortfolioService.execute", () => {
 
     const result = service.execute({ type: VentureType.TREASURY });
 
-    expect(result.map((tracking) => tracking.venture.id)).toEqual([
-      "treasury",
-    ]);
+    expect(result.map((tracking) => tracking.venture.id)).toEqual(["treasury"]);
   });
 });

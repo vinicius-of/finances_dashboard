@@ -8,6 +8,7 @@ import { tesouroDiretoToolbar } from "@/src/views/components/tesouroDiretoToolba
 import { newVentureModal } from "@/src/views/components/newVentureModal";
 import { registerSnapshotModal } from "@/src/views/components/registerSnapshotModal";
 import { deleteSnapshotModal } from "@/src/views/components/deleteSnapshotModal";
+import { archiveVentureModal } from "@/src/views/components/archiveVentureModal";
 import { toastView } from "@/src/views/components/toast";
 import { tesouroDireto } from "@/src/views/tesouroDireto";
 import { rendasFixas } from "@/src/views/rendasFixas";
@@ -26,6 +27,7 @@ const viewStyles = [
   newVentureModal,
   registerSnapshotModal,
   deleteSnapshotModal,
+  archiveVentureModal,
   toastView,
 ];
 
@@ -64,6 +66,12 @@ export const staticAssetRoutes = {
     path.join(
       PROJECT_ROOT,
       "src/views/components/deleteSnapshotModal/modal.js",
+    ),
+  ),
+  "/views/components/archiveVentureModal/modal.js": fileRoute(
+    path.join(
+      PROJECT_ROOT,
+      "src/views/components/archiveVentureModal/modal.js",
     ),
   ),
   "/views/components/newVentureModal/modal.js": fileRoute(

@@ -21,7 +21,7 @@
             </tr>
             <% } %>
             <% rows.forEach((row) => { %>
-            <tr data-venture-id="<%= row.id %>" data-venture-name="<%= row.name %>">
+            <tr<% if (row.archived) { %> class="venture-table__row--archived"<% } %> data-venture-id="<%= row.id %>" data-venture-name="<%= row.name %>">
                 <td class="venture-table__expand-cell">
                     <button type="button" class="venture-table__expand" aria-expanded="false" aria-controls="records-<%= row.id %>" aria-label="Registros de <%= row.name %>"<% if (row.records.length === 0) { %> disabled<% } %>>
                         <i class="bi bi-chevron-down" aria-hidden="true"></i>
@@ -45,19 +45,19 @@
                         </summary>
                         <ul class="venture-table__menu-list list-unstyled mb-0">
                             <li>
-                                <button type="button" class="venture-table__menu-item" data-register-venture="<%= row.id %>" data-venture-name="<%= row.name %>">
+                                <button type="button" class="venture-table__menu-item" data-register-venture="<%= row.id %>" data-venture-name="<%= row.name %>"<% if (row.archived) { %> disabled<% } %>>
                                     <i class="bi bi-piggy-bank" aria-hidden="true"></i>
                                     <span>Registrar</span>
                                 </button>
                             </li>
                             <li>
-                                <button type="button" class="venture-table__menu-item">
+                                <button type="button" class="venture-table__menu-item" data-archive-venture data-venture-id="<%= row.id %>" data-venture-name="<%= row.name %>"<% if (row.archived) { %> disabled<% } %>>
                                     <i class="bi bi-archive" aria-hidden="true"></i>
                                     <span>Arquivar</span>
                                 </button>
                             </li>
                             <li>
-                                <button type="button" class="venture-table__menu-item">
+                                <button type="button" class="venture-table__menu-item"<% if (row.archived) { %> disabled<% } %>>
                                     <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                     <span>Editar</span>
                                 </button>

@@ -55,6 +55,7 @@ export const toTesouroDiretoTableRow = (
     expiresAtLabel: venture.expiresIn
       ? formatDate(venture.expiresIn)
       : EMPTY_VALUE,
+    archived: tracking.archived,
     records: toTesouroDiretoRecordRows(
       tracking.snapshots,
       venture.initialValue,

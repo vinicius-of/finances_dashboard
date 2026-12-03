@@ -15,4 +15,5 @@
     <%~ include("/components/toast/view", {}) %>
     <%~ include("/components/registerSnapshotModal/view", {}) %>
     <%~ include("/components/deleteSnapshotModal/view", {}) %>
+    <%~ include("/components/archiveVentureModal/view", {}) %>
 </section>

@@ -120,8 +120,10 @@ const createRepository = (rows: SelectVentureSnapshot[] = []) => {
 const createVenturesReader = (
   row: SelectVenture | undefined,
 ): IVenturesReader => ({
-  get: (id) => (row && row.id === id ? row : undefined),
-  getAll: () => (row ? [row] : []),
+  get: (id) =>
+    row && row.id === id && row.deletedAt === null ? row : undefined,
+  getAll: () => (row && row.deletedAt === null ? [row] : []),
+  getIncludingArchived: (id) => (row && row.id === id ? row : undefined),
 });
 
 const createService = (
@@ -444,6 +446,56 @@ describe("SnapshotsService CRUD e tracking", () => {
     expect(error.statusCode).toBe(404);
     expect(softDeleteSpy).not.toHaveBeenCalled();
     expect(state[0]?.deletedAt).toBeNull();
+  });
+
+  it("retorna 404 ao atualizar snapshot de venture arquivada sem escrever", () => {
+    const { service, state, repository } = createService({
+      venture: makeVentureRow({ deletedAt: now }),
+      snapshots: [makeSnapshotRow()],
+    });
+    const patchSpy = spyOn(repository, "patch");
+
+    const error = catchApiError(() =>
+      service.update("venture-1", "snapshot-1", { currentTotalValue: 15000 }),
+    );
+
+    expect(error.statusCode).toBe(404);
+    expect(patchSpy).not.toHaveBeenCalled();
+    expect(state[0]?.currentTotalValue).toBe(12000);
+  });
+
+  it("retorna 404 ao fazer softDelete de snapshot de venture arquivada sem escrever", () => {
+    const { service, state, repository } = createService({
+      venture: makeVentureRow({ deletedAt: now }),
+      snapshots: [makeSnapshotRow()],
+    });
+    const softDeleteSpy = spyOn(repository, "softDelete");
+
+    const error = catchApiError(() =>
+      service.softDelete("venture-1", "snapshot-1"),
+    );
+
+    expect(error.statusCode).toBe(404);
+    expect(softDeleteSpy).not.toHaveBeenCalled();
+    expect(state[0]?.deletedAt).toBeNull();
+  });
+
+  it("marca archived no tracking da venture arquivada", () => {
+    const { service } = createService({
+      venture: makeVentureRow({ deletedAt: now }),
+      snapshots: [makeSnapshotRow()],
+    });
+
+    const tracking = service.tracking("venture-1");
+
+    expect(tracking.archived).toBe(true);
+    expect(tracking.snapshots).toHaveLength(1);
+  });
+
+  it("marca archived falso no tracking da venture ativa", () => {
+    const { service } = createService({ snapshots: [makeSnapshotRow()] });
+
+    expect(service.tracking("venture-1").archived).toBe(false);
   });
 
   it("retorna 404 ao fazer softDelete de snapshot inexistente", () => {

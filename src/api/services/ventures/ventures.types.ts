@@ -43,9 +43,11 @@ export type VenturePatch = Partial<
 export interface IVenturesReader {
   get(id: string): SelectVenture | undefined;
   getAll(): SelectVenture[];
+  getIncludingArchived(id: string): SelectVenture | undefined;
 }
 
 export interface IVenturesRepository extends IVenturesReader {
+  getAllIncludingArchived(): SelectVenture[];
   post(data: InsertVenture): SelectVenture;
   patch(id: string, data: VenturePatch): SelectVenture | undefined;
   softDelete(id: string): SelectVenture | undefined;

@@ -130,7 +130,9 @@ export const sortTrackings = (
     return expiresDiff;
   };
 
-  return [...trackings].sort(compare);
+  return [...trackings].sort(
+    (a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || compare(a, b),
+  );
 };
 
 export const applyToolbarState = (

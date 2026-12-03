@@ -45,6 +45,7 @@ const makeFixed = (options: {
   type?: VentureType;
   expiresIn?: Date;
   amount?: number;
+  archived?: boolean;
 }): IVentureTracking => {
   const venture: IFixedIncomeVenture = {
     ...baseVenture,
@@ -63,6 +64,7 @@ const makeFixed = (options: {
     snapshots: [makeSnapshot(options.id)],
     latestValue: options.amount ?? 0,
     totalProfitabilityPercentage: 0,
+    archived: options.archived ?? false,
   };
 };
 
@@ -71,6 +73,7 @@ const makeVariable = (options: {
   name: string;
   type?: VentureType;
   amount?: number;
+  archived?: boolean;
 }): IVentureTracking => {
   const amount = options.amount ?? 0;
   const venture: IVariableIncomeVenture = {
@@ -89,6 +92,7 @@ const makeVariable = (options: {
     snapshots: [makeSnapshot(options.id)],
     latestValue: amount,
     totalProfitabilityPercentage: 0,
+    archived: options.archived ?? false,
   };
 };
 
@@ -294,6 +298,62 @@ describe("sortTrackings", () => {
         }),
       ),
     ).toEqual(["second", "first"]);
+  });
+
+  it("coloca investimentos arquivados ao final por expiração crescente", () => {
+    const archived = makeFixed({
+      id: "archived",
+      name: "Arquivado",
+      indexer: "SELIC",
+      expiresIn: new Date("2020-01-01"),
+      amount: 100,
+      archived: true,
+    });
+
+    expect(ids(sortTrackings([archived, early, mid], defaultState))).toEqual([
+      "early",
+      "mid",
+      "archived",
+    ]);
+  });
+
+  it("coloca arquivados ao final mesmo na expiração decrescente", () => {
+    const archived = makeFixed({
+      id: "archived",
+      name: "Arquivado",
+      indexer: "SELIC",
+      expiresIn: new Date("2040-01-01"),
+      amount: 5_000,
+      archived: true,
+    });
+
+    expect(
+      ids(
+        sortTrackings([early, archived, late], {
+          ...defaultState,
+          dir: "desc",
+        }),
+      ),
+    ).toEqual(["late", "early", "archived"]);
+  });
+
+  it("coloca arquivados ao final na ordenação por montante", () => {
+    const archived = makeFixed({
+      id: "archived",
+      name: "Arquivado",
+      indexer: "SELIC",
+      expiresIn: new Date("2030-01-01"),
+      amount: 9_999,
+      archived: true,
+    });
+
+    const sorted = sortTrackings([early, archived, mid], {
+      ...defaultState,
+      sort: "amount",
+      dir: "desc",
+    });
+
+    expect(ids(sorted)).toEqual(["mid", "early", "archived"]);
   });
 
   it("mantém a ordem estável quando critério e desempate empatam", () => {

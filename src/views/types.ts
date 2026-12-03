@@ -41,5 +41,6 @@ export interface ITesouroDiretoTableRow {
   profitabilityLabel: string;
   profitabilityTrend: ProfitabilityTrend;
   expiresAtLabel: string;
+  archived: boolean;
   records: ITesouroDiretoRecordRow[];
 }

@@ -17,6 +17,7 @@ import {
 } from "@/src/views/components/tesouroDiretoToolbar";
 import { registerSnapshotModal } from "@/src/views/components/registerSnapshotModal";
 import { deleteSnapshotModal } from "@/src/views/components/deleteSnapshotModal";
+import { archiveVentureModal } from "@/src/views/components/archiveVentureModal";
 import {
   newVentureModal,
   toNewVentureModalView,
@@ -101,6 +102,7 @@ export class ViewsController {
         newVentureModal.style,
         registerSnapshotModal.style,
         deleteSnapshotModal.style,
+        archiveVentureModal.style,
         toastView.style,
       ],
     });

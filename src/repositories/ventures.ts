@@ -8,6 +8,15 @@ export type PatchVenture = Partial<
   Omit<InsertVenture, "id" | "createdAt" | "updatedAt" | "deletedAt">
 >;
 
+type VenturesRepository = Repository<
+  SelectVenture,
+  InsertVenture,
+  PatchVenture
+> & {
+  getIncludingArchived(id: string): SelectVenture | undefined;
+  getAllIncludingArchived(): SelectVenture[];
+};
+
 export const venturesRepository = {
   get(id: string): SelectVenture | undefined {
     return db
@@ -19,6 +28,14 @@ export const venturesRepository = {
 
   getAll(): SelectVenture[] {
     return db.select().from(ventures).where(isNull(ventures.deletedAt)).all();
+  },
+
+  getIncludingArchived(id: string): SelectVenture | undefined {
+    return db.select().from(ventures).where(eq(ventures.id, id)).get();
+  },
+
+  getAllIncludingArchived(): SelectVenture[] {
+    return db.select().from(ventures).all();
   },
 
   post(data: InsertVenture): SelectVenture {
@@ -59,4 +76,4 @@ export const venturesRepository = {
       .returning()
       .get();
   },
-} satisfies Repository<SelectVenture, InsertVenture, PatchVenture>;
+} satisfies VenturesRepository;

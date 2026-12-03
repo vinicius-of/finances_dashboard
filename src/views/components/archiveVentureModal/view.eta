@@ -1,0 +1,19 @@
+<div class="modal fade" id="archiveVentureModal" tabindex="-1" aria-labelledby="archiveVentureModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="archiveVentureModalTitle">Arquivar investimento</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Deseja arquivar o investimento <strong id="archiveVentureName"></strong>?</p>
+                <p class="archive-venture__warning mb-0">Investimentos arquivados ficam desativados para novos registros e alterações.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary archive-venture__cancel" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger archive-venture__confirm" data-action="archive">Arquivar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script defer src="/views/components/archiveVentureModal/modal.js"></script>

@@ -1,0 +1,26 @@
+.archive-venture__warning {
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+.archive-venture__cancel {
+  --bs-btn-color: var(--app-tertiary);
+  --bs-btn-border-color: var(--app-tertiary);
+  --bs-btn-hover-color: var(--app-white);
+  --bs-btn-hover-bg: var(--app-tertiary);
+  --bs-btn-hover-border-color: var(--app-tertiary);
+  --bs-btn-active-color: var(--app-white);
+  --bs-btn-active-bg: var(--app-tertiary);
+  --bs-btn-active-border-color: var(--app-tertiary);
+  --bs-btn-focus-shadow-rgb: 235, 125, 0;
+}
+
+.archive-venture__confirm {
+  --bs-btn-bg: var(--app-danger);
+  --bs-btn-border-color: var(--app-danger);
+  --bs-btn-hover-bg: var(--app-danger);
+  --bs-btn-hover-border-color: var(--app-danger);
+  --bs-btn-active-bg: var(--app-danger);
+  --bs-btn-active-border-color: var(--app-danger);
+  --bs-btn-focus-shadow-rgb: 200, 62, 43;
+}

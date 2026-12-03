@@ -100,6 +100,10 @@ export class VenturesService implements IService<
     return this.repository.getAll().map(toVenture);
   }
 
+  getAllIncludingArchived(): Venture[] {
+    return this.repository.getAllIncludingArchived().map(toVenture);
+  }
+
   softDelete(id: string): Venture {
     const row = this.repository.softDelete(id);
 

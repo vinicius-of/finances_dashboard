@@ -3,6 +3,7 @@ import type { Venture } from "@/src/api/services/ventures/ventures.types";
 
 export interface IPortfolioVenturesReader {
   getAll(): Venture[];
+  getAllIncludingArchived(): Venture[];
 }
 
 export interface IPortfolioSnapshotsReader {

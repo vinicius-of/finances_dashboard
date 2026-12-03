@@ -40,6 +40,8 @@ const createRepository = (rows: SelectVenture[] = []) => {
   const repository: IVenturesRepository = {
     get: (id) => state.find((row) => row.id === id),
     getAll: () => [...state],
+    getIncludingArchived: (id) => state.find((row) => row.id === id),
+    getAllIncludingArchived: () => [...state],
     post: (data) => {
       const row = makeRow({
         ...data,
