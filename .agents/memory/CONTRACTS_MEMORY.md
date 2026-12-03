@@ -14,7 +14,7 @@ ID nova: siga a sequência global do `INDEX.md` (formato `MEM-<AAAA>-<NNN>`).
 | 3   | MEM-2026-003 | Renda fixa (`IFixedIncomeVenture`)                | Interface | Ativa  | 2026-09-24    |
 | 4   | MEM-2026-004 | Renda variável (`IVariableIncomeVenture`)         | Interface | Ativa  | 2026-09-24    |
 | 5   | MEM-2026-005 | Snapshots e histórico (`IVentureSnapshot`)        | Interface | Ativa  | 2026-09-24    |
-| 6   | MEM-2026-006 | Rastreamento consolidado (`IVentureTracking`)     | Interface | Ativa  | 2026-09-24    |
+| 6   | MEM-2026-006 | Rastreamento consolidado (`IVentureTracking`)     | Interface | Ativa  | 2026-11-18    |
 | 7   | MEM-2026-007 | Sumário da carteira (`IPortfolioSummary`)         | Interface | Ativa  | 2026-09-24    |
 | 8   | MEM-2026-008 | Enums como objeto `as const` (não `enum` do TS)   | Decisão   | Ativa  | 2026-09-24    |
 | 9   | MEM-2026-009 | Barrel `contracts/index.ts` e alias `@/contracts` | Fato      | Ativa  | 2026-09-24    |
@@ -181,8 +181,8 @@ Representa a evolução temporal, aportes, resgates e balanços de um investimen
 - **Tipo**: Interface
 - **Status**: Ativa
 - **Criada em**: 2026-09-24
-- **Atualizada em**: 2026-09-24
-- **Tags**: `contratos`, `tracking`, `agregado`
+- **Atualizada em**: 2026-11-18
+- **Tags**: `contratos`, `tracking`, `agregado`, `arquivamento`
 - **Fonte**: `contracts/ventureTracking.ts`
 
 ### Descrição
@@ -195,6 +195,7 @@ Agrega o ativo e seu histórico completo de snapshots com métricas consolidadas
 - `snapshots`: `IVentureSnapshot[]` - Lista cronológica de snapshots.
 - `latestValue`: `number` - Valor atual do investimento baseado no último snapshot.
 - `totalProfitabilityPercentage`: `number` - Rentabilidade acumulada total.
+- `archived`: `boolean` - Indica investimento arquivado (soft delete); continua no tracking/tabela, mas fica desativado para novos registros e alterações.
 
 ### Referências
 

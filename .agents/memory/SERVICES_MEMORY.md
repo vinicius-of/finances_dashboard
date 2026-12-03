@@ -11,9 +11,11 @@ ID nova: siga a sequência global do `INDEX.md` (formato `MEM-<AAAA>-<NNN>`).
 | --- | ------------ | --------------------------------------------------------- | -------- | ------ | ------------- |
 | 1   | MEM-2026-026 | Contrato da camada de serviços (`src/api/services`)       | Contrato | Ativa  | 2026-10-23    |
 | 2   | MEM-2026-027 | Testes antes da implementação e reuso entre serviços      | Decisão  | Ativa  | 2026-10-23    |
-| 3   | MEM-2026-031 | `PortfolioService` e rendering do Tesouro com dados reais | Decisão  | Ativa  | 2026-11-12    |
+| 3   | MEM-2026-031 | `PortfolioService` e rendering do Tesouro com dados reais | Decisão  | Ativa  | 2026-12-03    |
 | 4   | MEM-2026-033 | Controller HTTP de snapshots (POST, PATCH, DELETE)        | Contrato | Ativa  | 2026-11-18    |
-| 5   | MEM-2026-035 | Controller `POST /api/ventures` e criação normalizada     | Contrato | Ativa  | 2026-11-16    |
+| 5   | MEM-2026-035 | Controller de ventures (POST e DELETE)                    | Contrato | Ativa  | 2026-11-18    |
+| 6   | MEM-2026-037 | Arquivamento de investimento e leituras archive-aware     | Contrato | Ativa  | 2026-11-18    |
+| 7   | MEM-2026-039 | Exportação de investimentos (JSON, CSV e MD)              | Contrato | Ativa  | 2026-11-19    |
 
 ## MEM-2026-026 — Contrato da camada de serviços (`src/api/services`) {#mem-2026-026}
 
@@ -79,7 +81,7 @@ A camada de serviços foi construída em ciclos vermelho/verde: tipos e _ports_ 
 - **Tipo**: Decisão
 - **Status**: Ativa
 - **Criada em**: 2026-11-12
-- **Atualizada em**: 2026-11-12
+- **Atualizada em**: 2026-12-03
 - **Tags**: `services`, `portfolio`, `views`, `tesouro-direto`, `tracking`, `database`
 - **Fonte**: `src/api/services/portfolio/`, `src/views/views.controller.ts`, `index.ts`
 
@@ -89,7 +91,8 @@ A tabela do Tesouro Direto passou a consumir dados reais do SQLite por meio de u
 
 ### Detalhes
 
-- `PortfolioService` (`listTracking({ type })` / `execute`) compõe `venturesService.getAll()` e `snapshotsService.tracking(id)`, filtrando por `VentureType`; mantém a ordem de `getAll`.
+- `PortfolioService` (`listTracking({ type, types })` / `execute`) compõe `getAllIncludingArchived()` e `snapshotsService.tracking(id)`, filtrando por `VentureType`; mantém a ordem da leitura.
+- `PortfolioServiceInput.types?: VentureType[]` filtra por **inclusão** uma lista de tipos (ex.: `RENDAS_FIXAS_TYPES` = CDB/LCI/LCA/CRA); combinado com `type`, aplica interseção; `types: []` retorna vazio. Usado por `ViewsController.rendasFixas`.
 - Ports estreitos: `IPortfolioVenturesReader` (`getAll`), `IPortfolioSnapshotsReader` (`tracking`) e `IPortfolioTrackingReader` (`listTracking`) — permitem fakes sem banco.
 - `ViewsController(eta, portfolio)` busca `listTracking({ type: TREASURY })` e mantém toolbar/ordenação (`applyToolbarState`, `toToolbarView`) e `emptyMessage`.
 - Wiring em `index.ts`: repositórios → `VenturesService`/`SnapshotsService` → `PortfolioService` → `ViewsController`.
@@ -142,18 +145,18 @@ Criada a primeira camada de controllers HTTP do projeto: `SnapshotsController` r
 - `#mem-2026-026`, `#mem-2026-031`
 - `.agents/plans/add-register-snapshot-flow.md`
 
-## MEM-2026-035 — Controller `POST /api/ventures` e criação normalizada {#mem-2026-035}
+## MEM-2026-035 — Controller de ventures (POST e DELETE) {#mem-2026-035}
 
 - **Tipo**: Contrato
 - **Status**: Ativa
 - **Criada em**: 2026-11-16
-- **Atualizada em**: 2026-11-16
-- **Tags**: `controllers`, `api`, `ventures`, `post`, `validacao`, `categoria`, `unicidade`
+- **Atualizada em**: 2026-11-18
+- **Tags**: `controllers`, `api`, `ventures`, `post`, `delete`, `arquivamento`, `validacao`, `categoria`, `unicidade`
 - **Fonte**: `src/api/controllers/ventures/`, `src/api/services/ventures/`, `index.ts`
 
 ### Descrição
 
-`VenturesController.create(req)` recebe `POST /api/ventures`, valida o payload condicional por categoria e delega ao `VenturesService`, que normaliza o input, deriva a categoria do tipo, calcula totais de renda variável e devolve `201 { venture }`.
+`VenturesController` recebe `POST /api/ventures` (criação normalizada) e `DELETE /api/ventures` (arquivamento via soft delete), validando o payload e delegando ao `VenturesService`.
 
 ### Detalhes
 
@@ -165,7 +168,9 @@ Criada a primeira camada de controllers HTTP do projeto: `SnapshotsController` r
 - `VenturesService.create`: `normalizeVentureInput` (trim de `name`/`internalCode`/`source`, string vazia → `undefined`, categoria derivada) → `resolveVentureInput` (VARIABLE: `totalPrice = Math.round(quantity × unitPrice)` e `initialValue = totalPrice`) → `validateVentures` → `repository.post`.
 - Violação do índice único parcial `ventures.internal_code` é convertida em `ApiError(409, "internalCode já cadastrado", { field: "internalCode", rule: "unique" })`; demais erros do repositório são repropagados.
 - Porta estreita `IVentureWriter { create(data: ICreateVentureInput): Venture }`; `index.ts` registra `"/api/ventures": withRequestLog("json", ...)`.
-- Cobertura: 23 casos em `ventures.controller.test.ts` e 12 casos novos em `ventures.test.ts`.
+- `DELETE /api/ventures` (`VenturesController.remove`): corpo `{ ventureId }`; delega a `VenturesService.softDelete` e responde `200 { venture }`; `400` para `ventureId` ausente/vazio, `404` para investimento inexistente ou já arquivado. Falhas são registradas por `log.error` com método/status/ids antes da resposta; erros inesperados são logados e repropagados.
+- `IVentureWriter` passou a aceitar `softDelete?` (opcional para preservar stubs de criação); `remove` falha com `500` se o comando não estiver disponível.
+- Cobertura: 23 casos de `POST` + 5 casos de `DELETE` em `ventures.controller.test.ts` e 12 casos em `ventures.test.ts`.
 
 ### Referências
 
@@ -173,3 +178,66 @@ Criada a primeira camada de controllers HTTP do projeto: `SnapshotsController` r
 - `src/api/services/ventures/{ventures.service.ts,ventures.types.ts,ventures.utils.ts,validateVentures.ts,ventures.errors.ts}`
 - `#mem-2026-026`, `#mem-2026-033`
 - `.agents/plans/add-create-venture-modal-flow.md`
+
+## MEM-2026-037 — Arquivamento de investimento e leituras archive-aware {#mem-2026-037}
+
+- **Tipo**: Contrato
+- **Status**: Ativa
+- **Criada em**: 2026-11-18
+- **Atualizada em**: 2026-11-18
+- **Tags**: `services`, `ventures`, `snapshots`, `portfolio`, `soft-delete`, `arquivamento`, `tracking`
+- **Fonte**: `src/api/services/ventures/`, `src/api/services/snapshots/snapshots.service.ts`, `src/api/services/portfolio/`, `contracts/ventureTracking.ts`
+
+### Descrição
+
+Investimento arquivado é um soft delete (`deleted_at` preenchido) que continua visível na carteira, mas fica bloqueado para novos registros e alterações. Leitura de exibição usa caminhos que incluem arquivados; escrita e export continuam lendo apenas ativos.
+
+### Detalhes
+
+- `IVenturesReader.getIncludingArchived(id)` e `VenturesService.getAllIncludingArchived()` são as leituras archive-aware; `get`/`getAll` permanecem ativos (`deleted_at IS NULL`).
+- `PortfolioService.listTracking` usa `getAllIncludingArchived`, então arquivados entram na tabela; `ExportService` continua com `getAll` ativo.
+- `SnapshotsService.tracking` usa `getIncludingArchived` e devolve `archived: venture.deletedAt !== null`; `save` continua usando `get` ativo (novo registro em arquivado → `404`).
+- `SnapshotsService.update`/`softDelete` validam a venture ativa (`requireActiveVenture`) antes da escrita → `404 "Venture não encontrada"` sem alterar a linha.
+- `VenturesService.softDelete` já usa o `softDelete` idempotente do repositório: já arquivado/inexistente → `404`.
+- `DELETE /api/ventures` responde `200 { venture }`; falhas geram `log.error` detalhado no terminal.
+
+### Referências
+
+- `src/api/services/ventures/ventures.{service.ts,types.ts}`
+- `src/api/services/snapshots/snapshots.service.ts`
+- `src/api/services/portfolio/portfolio.{service.ts,types.ts}`
+- `contracts/ventureTracking.ts`
+- `#mem-2026-006`, `#mem-2026-019`, `#mem-2026-035`
+- `.agents/plans/archive-venture-flow.md`
+
+## MEM-2026-039 — Exportação de investimentos (JSON, CSV e MD) {#mem-2026-039}
+
+- **Tipo**: Contrato
+- **Status**: Ativa
+- **Criada em**: 2026-11-19
+- **Atualizada em**: 2026-11-19
+- **Tags**: `services`, `controllers`, `export`, `json`, `csv`, `markdown`, `download`, `escopos`
+- **Fonte**: `src/api/services/export/`, `src/api/controllers/export/`, `index.ts`
+
+### Descrição
+
+`GET /api/export/{json,csv,md}?scope=tesouro-direto|rendas-fixas|acoes` gera um arquivo para download com todos os investimentos do escopo (incluindo arquivados) e seus registros. O escopo nunca abrange a carteira inteira.
+
+### Detalhes
+
+- `ExportService.execute({ action: "download", scope, format })` devolve `IExportFile { filename, contentType, content }`; `ExportController` monta a `Response` com `Content-Disposition: attachment; filename="<YYYY-MM-DD>_<scope>.<ext>"`.
+- Escopos (`export.scopes.ts`): `tesouro-direto` → `type === TREASURY`; `rendas-fixas` → `category === FIXED && type !== TREASURY`; `acoes` → `category === VARIABLE`. Leitura via `venturesService.getAllIncludingArchived()` + `snapshotsService.tracking(id)` (arquivados entram com `archived: true`).
+- Erros: `400` (`scope` ausente/inválido, `details: { field: "scope", rule: "enum" }`), `404` (sem investimentos no escopo, `details: { scope }`), `500` inesperado logado por `log.error`.
+- JSON: `{ exportedAt, scope, investments: [ { ...atributos do investimento, archived, records: [...] } ] }`, sem `createdAt`/`updatedAt`; cada valor monetário em reais (`initialValue`) e em centavos (`initialValueCents`); datas `YYYY-MM-DD`; opcionais `null`.
+- CSV: BOM UTF-8 + `;` + CRLF, cabeçalhos `snake_case` com duas seções (`section=investment` e `section=record`), `investment_index`/`record_index`, reais + `*_cents`, escape RFC 4180.
+- MD: `# Exportação — <label> (<YYYY-MM-DD>)`, `## <investimento>` com atributos e `### Registros` em tabela; monetários como `R$ 1.234,56 (123456 centavos)`; `Arquivado: Sim/Não`.
+- `index.ts`: rotas `/api/export/json`, `/api/export/csv` e `/api/export/md` com `withRequestLog("file", ...)`.
+- Cobertura: 10 casos em `export.test.ts` + 5 em `export.controller.test.ts`.
+
+### Referências
+
+- `src/api/services/export/{export.service.ts,export.formatters.ts,export.mappers.ts,export.scopes.ts,export.types.ts}`
+- `src/api/controllers/export/`
+- `index.ts`
+- `#mem-2026-033`, `#mem-2026-035`, `#mem-2026-037`
+- `.agents/plans/add-investment-export.md`

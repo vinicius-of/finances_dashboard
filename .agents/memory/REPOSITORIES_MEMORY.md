@@ -9,7 +9,7 @@ ID nova: siga a sequência global do `INDEX.md` (formato `MEM-<AAAA>-<NNN>`).
 
 | #   | ID           | Memória                                              | Tipo     | Status | Atualizada em |
 | --- | ------------ | ---------------------------------------------------- | -------- | ------ | ------------- |
-| 1   | MEM-2026-019 | Contrato dos repositórios (`src/repositories`)       | Contrato | Ativa  | 2026-09-25    |
+| 1   | MEM-2026-019 | Contrato dos repositórios (`src/repositories`)       | Contrato | Ativa  | 2026-11-18    |
 | 2   | MEM-2026-020 | Repositórios: módulos explícitos por model (Opção A) | Decisão  | Ativa  | 2026-09-25    |
 
 ---
@@ -19,7 +19,7 @@ ID nova: siga a sequência global do `INDEX.md` (formato `MEM-<AAAA>-<NNN>`).
 - **Tipo**: Contrato
 - **Status**: Ativa
 - **Criada em**: 2026-09-25
-- **Atualizada em**: 2026-09-25
+- **Atualizada em**: 2026-11-18
 - **Tags**: `src`, `repositories`, `data-access`, `soft-delete`
 - **Fonte**: `src/repositories/repository.ts`, `src/repositories/ventures.ts`, `src/repositories/ventureSnapshots.ts`, `src/repositories/index.ts`
 
@@ -30,6 +30,7 @@ Cada model do banco tem um repositório (objeto de módulo) com os métodos bás
 ### Detalhes
 
 - `get(id)` / `getAll()`: leem **apenas** registros ativos (`deleted_at IS NULL`); `getAll` não tem filtros nem paginação na v1.
+- `getIncludingArchived(id)` / `getAllIncludingArchived()` (somente `venturesRepository`): leem **incluindo** arquivados (`deleted_at` não nulo) para exibição; escrita e export continuam usando `get`/`getAll` ativos. O contrato local é `Repository<SelectVenture, InsertVenture, PatchVenture> & { getIncludingArchived; getAllIncludingArchived }`.
 - `post(data)` / `batchInsert(data[])`: inserem e retornam as linhas criadas; `batchInsert([])` → `[]`; erro de conflito (ex.: `internal_code` duplicado) **propaga**.
 - `patch(id, data)`: altera apenas registro ativo; input é `Patch* = Partial<Omit<Insert*, "id" | "createdAt" | "updatedAt" | "deletedAt">>`.
 - `softDelete(id)`: marca `deletedAt` e retorna a linha (idempotente — já deletado/inexistente → `undefined`).

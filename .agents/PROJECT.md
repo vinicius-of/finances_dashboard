@@ -82,7 +82,7 @@ Estrutura em camadas para tratamento de requisições HTTP:
 | `controllers/` | Handlers de recursos sem visualização (API)                              |
 | `services/`    | Serviços de domínio (ventures, snapshots e export)                       |
 
-> Obs.: `controllers/` possui `SnapshotsController` (`POST`, `PATCH` e `DELETE /api/snapshots`) e `VenturesController` (`POST /api/ventures`); `guards/` e `middlewares/` permanecem scaffold aguardando implementação. Os serviços de domínio vivem em `src/api/services/` e a renderização SSR fica em `src/views/views.controller.ts`.
+> Obs.: `controllers/` possui `SnapshotsController` (`POST`, `PATCH` e `DELETE /api/snapshots`) e `VenturesController` (`POST` e `DELETE /api/ventures`); `guards/` e `middlewares/` permanecem scaffold aguardando implementação. Os serviços de domínio vivem em `src/api/services/` e a renderização SSR fica em `src/views/views.controller.ts`.
 
 ### `src/api/services/` — Serviços de domínio
 
@@ -154,20 +154,22 @@ Funções auxiliares reutilizáveis:
 
 Cada view vive em seu próprio diretório com `view.eta`, `styles.css` e `index.ts` (configuração exportada diretamente pelo diretório):
 
-| Diretório/Arquivo                  | Finalidade                                                                                                                    |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `layout/`                          | Shell compartilhado (`view.eta`, `styles.css`, `index.ts`)                                                                    |
-| `components/menu/`                 | Menu lateral (`view.eta`, `styles.css`, `index.ts`)                                                                           |
-| `components/tesouroDiretoTable/`   | Tabela de investimentos do Tesouro Direto (`view.eta`, `styles.css`, `index.ts` + mapper)                                     |
-| `components/tesouroDiretoToolbar/` | Barra de filtros, ordenação e ações do Tesouro Direto (`view.eta`, `styles.css`, `index.ts`, `state.ts` + testes)             |
-| `tesouroDireto/`                   | Página Tesouro Direto (`view.eta`, `styles.css`, `index.ts`)                                                                  |
-| `rendasFixas/`                     | Página Rendas Fixas (`view.eta`, `styles.css`, `index.ts`)                                                                    |
-| `acoes/`                           | Página Ações (`view.eta`, `styles.css`, `index.ts`)                                                                           |
-| `types.ts`                         | Contratos de configuração das views (`IViewConfig`, `IPageViewConfig`, `NavItem`) e tipos de linha (`ITesouroDiretoTableRow`) |
-| `index.ts`                         | Barrel das views/configurações                                                                                                |
-| `views.controller.ts`              | Controller SSR (`ViewsController`, `NAV_ITEMS`, `NavKey`)                                                                     |
-| `views.test.ts`                    | Testes do controller de views                                                                                                 |
-| `errorViews/`                      | Templates de erro (`error.403.eta`, `error.404.eta`, `error.500.eta`)                                                         |
+| Diretório/Arquivo                            | Finalidade                                                                                                                             |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout/`                                    | Shell compartilhado (`view.eta`, `styles.css`, `index.ts`)                                                                             |
+| `components/menu/`                           | Menu lateral (`view.eta`, `styles.css`, `index.ts`)                                                                                    |
+| `components/tesouroDiretoTable/`             | Tabela de investimentos do Tesouro Direto (`view.eta`, `styles.css`, `index.ts` + mapper)                                              |
+| `components/tesouroDiretoToolbar/`           | Barra de filtros, ordenação e ações do Tesouro Direto (`view.eta`, `styles.css`, `index.ts`, `state.ts` + testes)                      |
+| `tesouroDireto/`                             | Página Tesouro Direto (`view.eta`, `styles.css`, `index.ts`)                                                                           |
+| `rendasFixas/`                               | Página Rendas Fixas — CDB, LCI, LCA e CRA (`view.eta`, `styles.css`, `index.ts` com `RENDAS_FIXAS_TYPES`)                              |
+| `rendasFixas/components/rendasFixasTable/`   | Tabela de investimentos de Rendas Fixas (cópia adaptada de `tesouroDiretoTable`; `index.ts` re-exporta `toRendasFixasTableRow`)        |
+| `rendasFixas/components/rendasFixasToolbar/` | Barra de filtros, ordenação e ações de Rendas Fixas (`action="/rendas-fixas"`, `scope=rendas-fixas`; re-exporta `state.ts` do Tesouro) |
+| `acoes/`                                     | Página Ações (`view.eta`, `styles.css`, `index.ts`)                                                                                    |
+| `types.ts`                                   | Contratos de configuração das views (`IViewConfig`, `IPageViewConfig`, `NavItem`) e tipos de linha (`ITesouroDiretoTableRow`)          |
+| `index.ts`                                   | Barrel das views/configurações                                                                                                         |
+| `views.controller.ts`                        | Controller SSR (`ViewsController`, `NAV_ITEMS`, `NavKey`)                                                                              |
+| `views.test.ts`                              | Testes do controller de views                                                                                                          |
+| `errorViews/`                                | Templates de erro (`error.403.eta`, `error.404.eta`, `error.500.eta`)                                                                  |
 
 **Regras**:
 
@@ -178,7 +180,8 @@ Cada view vive em seu próprio diretório com `view.eta`, `styles.css` e `index.
 - A tabela do Tesouro Direto consome `ITesouroDiretoTableRow` (strings de apresentação) via `toTesouroDiretoTableRow(IVentureTracking)`; o menu de ações usa `<details>`/`<summary>` e um script dedicado (`tesouroDiretoTable/menu.js`) que o fecha ao sair do foco, ao clicar fora e com `Esc`. A primeira coluna expande os registros (snapshots) via `records.js` (`aria-expanded` + `hidden`), exibindo data, diferença de saldo (`+ R$ …`, `- R$ …`, `R$ 0,00`), valores anterior → novo e nota com clamp de 3 linhas.
 - `tesouroDireto/ventures.ts` centraliza `EMPTY_VALUE`, os rótulos de `VentureType`/`IndexerType` e o guard `isFixedIncomeVenture`, usados pela tabela e pela toolbar.
 - A toolbar do Tesouro Direto aplica filtros e ordenação **no servidor** via query string (`search`, `indexer`, `sort`, `dir`), sem JavaScript; `state.ts` concentra parse, filtro, ordenação e links canônicos. Exportar/Importar são botões inertes.
-- A página do Tesouro Direto renderiza dados reais: `ViewsController(eta, portfolio)` recebe um `IPortfolioTrackingReader` e consulta `listTracking({ type: TREASURY })`; o wiring (`index.ts`) liga repositórios → `VenturesService`/`SnapshotsService` → `PortfolioService`.
+- A página do Tesouro Direto renderiza dados reais: `ViewsController(eta, portfolio)` recebe um `IPPortfolioTrackingReader` e consulta `listTracking({ type: TREASURY })`; o wiring (`index.ts`) liga repositórios → `VenturesService`/`SnapshotsService` → `PortfolioService`.
+- A página de Rendas Fixas replica o fluxo do Tesouro para `CDB`/`LCI`/`LCA`/`CRA`: `ViewsController.rendasFixas(req)` consulta `listTracking({ types: RENDAS_FIXAS_TYPES })`; os componentes `rendasFixasTable`/`rendasFixasToolbar` são cópias adaptadas (template/CSS próprios, re-export da lógica pura: `toTesouroDiretoTableRow`, `state.ts`), enquanto os scripts `menu.js`/`records.js` e os modais (registrar, excluir, arquivar, novo investimento) e o toast são compartilhados.
 
 ---
 
@@ -195,4 +198,4 @@ Arquivos e utilitários concretos que servem como base para o funcionamento da a
 | `styles/theme.css` | Paleta do projeto e estilos do shell/menu/conteúdo (Bootstrap + CSS vars) |
 | `index.ts`         | Re-exportação dos módulos acima                                           |
 
-**Rotas do `index.ts`**: `/` (redirect para `/tesouro-direto`), `/tesouro-direto`, `/rendas-fixas`, `/acoes` (SSR), `/api/health` (JSON de exemplo) e assets estáticos.
+**Rotas do `index.ts`**: `/` (redirect para `/tesouro-direto`), `/tesouro-direto`, `/rendas-fixas`, `/acoes` (SSR), `/api/health` (JSON de exemplo), `/api/snapshots` (`POST`/`PATCH`/`DELETE`), `/api/ventures` (`POST`/`DELETE`), `/api/export/{json,csv,md}` (`GET`, download) e assets estáticos.

@@ -13,10 +13,12 @@ ID nova: siga a sequência global do `INDEX.md` (formato `MEM-<AAAA>-<NNN>`).
 | 2   | MEM-2026-022 | Paleta e layout visual do shell               | Regra     | Ativa  | 2026-10-19    |
 | 3   | MEM-2026-024 | Contrato das configurações de view            | Interface | Ativa  | 2026-10-23    |
 | 4   | MEM-2026-028 | Tabela de investimentos do Tesouro Direto     | Interface | Ativa  | 2026-11-18    |
-| 5   | MEM-2026-029 | Toolbar e filtros da tabela do Tesouro Direto | Decisão   | Ativa  | 2026-11-08    |
+| 5   | MEM-2026-029 | Toolbar e filtros da tabela do Tesouro Direto | Decisão   | Ativa  | 2026-11-19    |
 | 6   | MEM-2026-032 | Expansão de registros (snapshots) na tabela   | Interface | Ativa  | 2026-11-12    |
-| 7   | MEM-2026-034 | Modal "Registrar" e componente de toast       | Interface | Ativa  | 2026-11-18    |
+| 7   | MEM-2026-034 | Modal "Registrar" e componente de toast       | Interface | Ativa  | 2026-11-19    |
 | 8   | MEM-2026-036 | Botão e modal "Novo investimento"             | Interface | Ativa  | 2026-11-16    |
+| 9   | MEM-2026-038 | Linha arquivada e modal "Arquivar"            | Interface | Ativa  | 2026-11-18    |
+| 10  | MEM-2026-040 | Página de Rendas Fixas e componentes          | Interface | Ativa  | 2026-12-03    |
 
 ## MEM-2026-021 — Shell de views SSR com ETA (layout + partial + controller) {#mem-2026-021}
 
@@ -145,8 +147,8 @@ Componente específico da página Tesouro Direto que renderiza um investimento p
 - **Tipo**: Decisão
 - **Status**: Ativa
 - **Criada em**: 2026-11-08
-- **Atualizada em**: 2026-11-08
-- **Tags**: `views`, `eta`, `toolbar`, `filtros`, `ordenacao`, `ssr`
+- **Atualizada em**: 2026-11-19
+- **Tags**: `views`, `eta`, `toolbar`, `filtros`, `ordenacao`, `ssr`, `arquivamento`, `exportacao`
 - **Fonte**: `src/views/components/tesouroDiretoToolbar/`, `src/views/tesouroDireto/ventures.ts`, `src/views/views.controller.ts`, `index.ts`
 
 ### Descrição
@@ -158,11 +160,11 @@ Filtros e ordenação da tabela do Tesouro Direto acontecem no servidor via quer
 - Contrato da query: `search`, `indexer` (`IndexerType`), `sort` (`expires` padrão | `amount`) e `dir` (`asc`/`desc`; padrão `expires`→`asc`, `amount`→`desc`). Valores inválidos são ignorados.
 - `parseToolbarState`, `filterTrackings`, `sortTrackings`, `applyToolbarState`, `buildIndexerOptions`, `buildToolbarLinks`, `hasActiveFilters` e `toToolbarView` em `state.ts` (funções puras, cobertas por `state.test.ts`).
 - Busca por nome: `trim`, `NFD`, remoção de diacríticos e minúsculas, comparação por substring. Indexador: igualdade e só se aplica a renda fixa. O filtro por tipo não existe (a coluna “Tipo” permanece na tabela).
-- Ordenação: um critério primário por vez (expiração ou montante); o outro desempata com direção fixa (expiração asc, montante desc); sem `expiresIn` sempre no fim; empate total mantém a ordem estável.
+- Ordenação: um critério primário por vez (expiração ou montante); o outro desempata com direção fixa (expiração asc, montante desc); sem `expiresIn` sempre no fim; empate total mantém a ordem estável. Investimentos arquivados ficam **sempre por último** (partição estável antes do comparador), independentemente de `sort`/`dir` e dos filtros.
 - Opções de indexador são dinâmicas (valores presentes) + “Todos”, ordenadas por rótulo; rótulos e guard compartilhados em `tesouroDireto/ventures.ts`.
 - Links canônicos omitem `sort=expires` e o `dir` padrão; “Limpar filtros” aponta para `/tesouro-direto` e só aparece com estado ativo.
 - `ViewsController.index(req?)` lê a URL e `index.ts` passa `req`; `emptyMessage` distingue “Nenhum investimento encontrado.” de “Nenhum investimento cadastrado.”.
-- Exportar/Importar são botões inertes (`type="button"`), sem serviço implementado.
+- Exportar virou um dropdown Bootstrap (`data-bs-toggle="dropdown"`) na toolbar com as opções JSON/CSV/MD, cada uma uma âncora GET para `/api/export/<formato>?scope=tesouro-direto` (download nativo); Importar continua inerte (`type="button"`).
 
 ### Referências
 
@@ -198,6 +200,7 @@ A tabela do Tesouro Direto ganhou uma primeira coluna (cabeçalho sem texto vis�
 - Nota exibida com `line-clamp: 3` e `title` com o texto completo; ausente → `—`.
 - Cada registro carrega dados crus para as ações (`id`, `ventureId`, `type`, `value` em centavos, `referenceDate` em `YYYY-MM-DD` e `notes`) e renderiza, depois da nota, dois botões outline “Editar”/“Excluir” (`data-edit-snapshot`/`data-delete-snapshot` + `data-snapshot-*`), com `flex-wrap` na linha e `margin-left: auto` no grupo de ações.
 - Dados atuais (7 snapshots TREASURY, todos `MONTHLY_RECORD`) mostram a diferença calculada na segunda coluna (ex.: `+ R$ 546,51`).
+- Linha arquivada recebe a classe `venture-table__row--archived` (`opacity: 0.33`); os itens do menu Registrar/Arquivar/Editar ficam `disabled` (o expandir registros continua ativo) e o item “Arquivar” carrega `data-archive-venture`/`data-venture-id`/`data-venture-name`.
 
 ### Referências
 
@@ -211,8 +214,8 @@ A tabela do Tesouro Direto ganhou uma primeira coluna (cabeçalho sem texto vis�
 - **Tipo**: Interface
 - **Status**: Ativa
 - **Criada em**: 2026-11-13
-- **Atualizada em**: 2026-11-18
-- **Tags**: `views`, `modal`, `bootstrap`, `toast`, `snapshots`, `registrar`, `editar`, `excluir`, `javascript`
+- **Atualizada em**: 2026-11-19
+- **Tags**: `views`, `modal`, `bootstrap`, `toast`, `snapshots`, `registrar`, `editar`, `excluir`, `validacao`, `javascript`
 - **Fonte**: `src/views/components/registerSnapshotModal/`, `src/views/components/toast/`, `src/views/components/tesouroDiretoTable/view.eta`, `src/views/tesouroDireto/view.eta`, `src/utils/staticAssets.ts`
 
 ### Descrição
@@ -230,6 +233,7 @@ O item `Registrar` do menu de opções da linha abre um modal Bootstrap que cria
 - Modo edição do `registerSnapshotModal`: o botão `[data-edit-snapshot]` preenche `snapshotId`, tipo, valor (`currentTotalValue / 100`), data e nota; o título vira “Editar registro”, o `select` de tipo fica desabilitado, “Registrar e próximo” é ocultado e o submit vira “Confirmar”. O submit envia `PATCH` (sem `type`), mostra “Registro atualizado com sucesso.” e recarrega; `hidden.bs.modal` restaura o modo registro.
 - `deleteSnapshotModal` (componente `IViewConfig` novo): confirma exclusão com o aviso “Esta ação não é reversível” e botões `Cancelar`/`Excluir`; `modal.js` envia `DELETE /api/snapshots` com `{ ventureId, snapshotId }`, mostra “Registro excluído com sucesso.”, fecha e recarrega em sucesso, e mantém o modal aberto com toast de erro em falha.
 - `deleteSnapshotModal` está em `viewStyles` (`src/utils/staticAssets.ts`), em `extraStyles` do `ViewsController.index`, no barrel `src/views/components/index.ts` e em `src/views/tesouroDireto/view.eta`; o script é servido em `/views/components/deleteSnapshotModal/modal.js`.
+- Regra de resgate: com `type === "WITHDRAWAL"`, `modal.js` aplica `required` + `minlength=10` + `setCustomValidity` no `textarea` de nota (trim-aware, mínimo 10 caracteres) e alterna label (“Nota (obrigatória)” / “Nota”) e placeholder; o `reportValidity()` existente bloqueia o envio. A regra vale também na edição (tipo travado) e é limpa ao trocar para outro tipo; o backend não valida essa regra.
 
 ### Referências
 
@@ -269,3 +273,60 @@ Um botão outlined verde abaixo da toolbar do Tesouro Direto abre o modal “Nov
 - `static/styles/theme.css`
 - `#mem-2026-034`, `#mem-2026-035`
 - `.agents/plans/add-create-venture-modal-flow.md`
+
+## MEM-2026-038 — Linha arquivada e modal "Arquivar" {#mem-2026-038}
+
+- **Tipo**: Interface
+- **Status**: Ativa
+- **Criada em**: 2026-11-18
+- **Atualizada em**: 2026-11-18
+- **Tags**: `views`, `tabela`, `modal`, `bootstrap`, `arquivamento`, `soft-delete`, `javascript`
+- **Fonte**: `src/views/components/archiveVentureModal/`, `src/views/components/tesouroDiretoTable/`, `src/views/tesouroDireto/view.eta`, `src/views/views.controller.ts`, `src/utils/staticAssets.ts`
+
+### Descrição
+
+Investimentos arquivados continuam na tabela com transparência de 33% e sempre por último, com as ações da linha desabilitadas. A opção “Arquivar” abre um modal de confirmação que executa `DELETE /api/ventures`.
+
+### Detalhes
+
+- `archiveVentureModal` (componente `IViewConfig` novo): mensagem “Deseja arquivar o investimento **&lt;nome&gt;**?” com `<strong id="archiveVentureName">` preenchido por `textContent` (sem injeção de HTML); `Cancelar` outline em `--app-tertiary` e `Arquivar` preenchido em `--app-danger`.
+- `modal.js` (IIFE idempotente): abre por `[data-archive-venture]`, guarda `ventureId` no `data-*` do modal, envia `DELETE /api/ventures` com `{ ventureId }`, desabilita o botão durante o request e recarrega após 1,2 s. Sucesso → toast “Investimento arquivado com sucesso.”; erro (HTTP ou rede) → toast “Ocorreu um erro no servidor.”, fecha o modal e recarrega.
+- O modal entra em `viewStyles` (`src/utils/staticAssets.ts`), `extraStyles` do `ViewsController.index`, no barrel `src/views/components/index.ts` e em `src/views/tesouroDireto/view.eta`; script servido em `/views/components/archiveVentureModal/modal.js`.
+- Linha arquivada: `ITesouroDiretoTableRow.archived` propagado de `IVentureTracking.archived`; `opacity: 0.33` via `venture-table__row--archived`; itens do menu com `disabled` e estilo atenuado.
+
+### Referências
+
+- `src/views/components/archiveVentureModal/{index.ts,view.eta,styles.css,modal.js}`
+- `src/views/components/tesouroDiretoTable/{index.ts,view.eta,styles.css}`
+- `src/views/types.ts`, `src/views/views.controller.ts`, `src/utils/staticAssets.ts`
+- `#mem-2026-028`, `#mem-2026-029`, `#mem-2026-037`
+- `.agents/plans/archive-venture-flow.md`
+
+## MEM-2026-040 — Página de Rendas Fixas e componentes {#mem-2026-040}
+
+- **Tipo**: Interface
+- **Status**: Ativa
+- **Criada em**: 2026-12-03
+- **Atualizada em**: 2026-12-03
+- **Tags**: `views`, `rendas-fixas`, `cdb`, `lci`, `lca`, `cra`, `eta`, `toolbar`, `tabela`
+- **Fonte**: `src/views/rendasFixas/`, `src/views/views.controller.ts`, `index.ts`, `src/utils/staticAssets.ts`
+
+### Descrição
+
+A página `/rendas-fixas` replica o fluxo do Tesouro Direto (toolbar com busca/indexador/ordenação, tabela com registros expandíveis, modais de registrar/editar/excluir/arquivar, novo investimento e exportação) para os investimentos `CDB`, `LCI`, `LCA` e `CRA`, mantendo os componentes originais do Tesouro intactos.
+
+### Detalhes
+
+- `rendasFixas/index.ts` exporta `RENDAS_FIXAS_TYPES: VentureType[]` (`CDB`, `LCI`, `LCA`, `CRA`) além da config da página.
+- `rendasFixas/components/rendasFixasTable/` e `rendasFixasToolbar/`: cópias adaptadas do Tesouro (`template`/`style`/`stylePath` próprios). A tabela só muda a `caption` (“Investimentos de Rendas Fixas”) e a toolbar usa `action="/rendas-fixas"` e export com `scope=rendas-fixas`.
+- Lógica pura **compartilhada** (sem cópia): `rendasFixasTable/index.ts` re-exporta `toTesouroDiretoTableRow` como `toRendasFixasTableRow`; `rendasFixasToolbar/index.ts` re-exporta `state.ts` do Tesouro (`applyToolbarState`, `toToolbarView`, etc.).
+- Scripts `menu.js`/`records.js` e os modais (`newVentureModal` config `rendas-fixas`, `registerSnapshotModal`, `deleteSnapshotModal`, `archiveVentureModal`) e `toast` são **compartilhados** (mesmas rotas de asset).
+- `ViewsController.rendasFixas(req?: Request)` lista `listTracking({ types: RENDAS_FIXAS_TYPES })`, aplica toolbar e `emptyMessage` iguais ao Tesouro; a rota em `index.ts` passa `req`. `viewStyles` (`staticAssets.ts`) inclui `rendasFixasTable`/`rendasFixasToolbar`.
+- Comportamento de arquivados (33%, ao final, menu desabilitado), ações de registro e exportação seguem idênticos ao Tesouro.
+
+### Referências
+
+- `src/views/rendasFixas/{index.ts,view.eta,styles.css}`, `src/views/rendasFixas/components/`
+- `src/views/views.controller.ts`, `index.ts`, `src/utils/staticAssets.ts`
+- `#mem-2026-028`, `#mem-2026-029`, `#mem-2026-031`, `#mem-2026-038`, `#mem-2026-039`
+- `.agents/plans/add-fixed-income-page.md`

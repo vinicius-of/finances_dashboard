@@ -38,5 +38,9 @@ Registro central das memórias do projeto. A sequência de IDs (`MEM-<AAAA>-<NNN
 | MEM-2026-032 | VIEWS_MEMORY.md        | Expansão de registros (snapshots) na tabela                    | Interface | Ativa  | 2026-11-12 |
 | MEM-2026-033 | SERVICES_MEMORY.md     | Controller HTTP `POST /api/snapshots` e aporte no montante     | Contrato  | Ativa  | 2026-11-13 |
 | MEM-2026-034 | VIEWS_MEMORY.md        | Modal "Registrar" e componente de toast                        | Interface | Ativa  | 2026-11-13 |
-| MEM-2026-035 | SERVICES_MEMORY.md     | Controller `POST /api/ventures` e criação normalizada          | Contrato  | Ativa  | 2026-11-16 |
+| MEM-2026-035 | SERVICES_MEMORY.md     | Controller de ventures (POST e DELETE)                         | Contrato  | Ativa  | 2026-11-18 |
 | MEM-2026-036 | VIEWS_MEMORY.md        | Botão e modal "Novo investimento"                              | Interface | Ativa  | 2026-11-16 |
+| MEM-2026-037 | SERVICES_MEMORY.md     | Arquivamento de investimento e leituras archive-aware          | Contrato  | Ativa  | 2026-11-18 |
+| MEM-2026-038 | VIEWS_MEMORY.md        | Linha arquivada e modal "Arquivar"                             | Interface | Ativa  | 2026-11-18 |
+| MEM-2026-039 | SERVICES_MEMORY.md     | Exportação de investimentos (JSON, CSV e MD)                   | Contrato  | Ativa  | 2026-11-19 |
+| MEM-2026-040 | VIEWS_MEMORY.md        | Página de Rendas Fixas e componentes                           | Interface | Ativa  | 2026-12-03 |
