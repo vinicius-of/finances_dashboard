@@ -1,23 +1,26 @@
-import type { IPortfolioSummary, IVentureSnapshot } from "@/contracts";
-import { ApiHeadersInit } from "@/static";
 import { toDateOnly } from "@/src/api/services/mappers";
+import { ApiError } from "@/src/errors/ApiError";
 import type { IService } from "@/src/api/services/services.types";
-import type { Venture } from "@/src/api/services/ventures/ventures.types";
 import type {
-  ExportPayload,
+  ExportFormat,
   ExportServiceDependencies,
   ExportServiceInput,
   ExportServiceOutput,
-  IExportSnapshotsReader,
+  IExportInvestment,
   IExportVenturesReader,
+  IExportSnapshotsReader,
 } from "./export.types";
-import { isNewerSnapshot } from "./export.utils";
-import {
-  toExportSnapshot,
-  toExportSummary,
-  toExportTracking,
-  toExportVenture,
-} from "./export.mappers";
+import { toExportCsv } from "./export.csv";
+import { toExportJson } from "./export.json";
+import { toExportMarkdown } from "./export.markdown";
+import { toExportInvestment } from "./export.mappers";
+import { EXPORT_SCOPES } from "./export.scopes";
+
+const CONTENT_TYPES: Record<ExportFormat, string> = {
+  json: "application/json",
+  csv: "text/csv; charset=utf-8",
+  md: "text/markdown; charset=utf-8",
+};
 
 export class ExportService implements IService<
   ExportServiceInput,
@@ -34,90 +37,72 @@ export class ExportService implements IService<
     this.snapshotsService = snapshotsService;
   }
 
-  execute(_input: ExportServiceInput): ExportServiceOutput {
-    return this.download();
+  execute(input: ExportServiceInput): ExportServiceOutput {
+    return this.download(input.scope, input.format);
   }
 
-  private download(): Response {
-    const ventures = this.venturesService.getAll();
-    const snapshots = this.snapshotsService.getAll();
-    const tracking = ventures.map((venture) =>
-      this.snapshotsService.tracking(venture.id),
-    );
+  private download(scope: ExportServiceInput["scope"], format: ExportFormat) {
+    const config = EXPORT_SCOPES[scope];
 
-    const payload: ExportPayload = {
-      exportedAt: new Date().toISOString(),
-      ventures: ventures.map(toExportVenture),
-      snapshots: snapshots.map(toExportSnapshot),
-      tracking: tracking.map(toExportTracking),
-      summary: toExportSummary(this.buildSummary(ventures, snapshots)),
-    };
-
-    return new Response(JSON.stringify(payload), {
-      status: 200,
-      headers: {
-        ...ApiHeadersInit,
-        "Content-Disposition": `attachment; filename="finances-export-${toDateOnly(new Date())}.json"`,
-      },
-    });
-  }
-
-  private buildSummary(
-    ventures: Venture[],
-    snapshots: IVentureSnapshot[],
-  ): IPortfolioSummary {
-    const latestByVenture = new Map<string, IVentureSnapshot>();
-
-    for (const snapshot of snapshots) {
-      const current = latestByVenture.get(snapshot.ventureId);
-
-      if (!current || isNewerSnapshot(snapshot, current)) {
-        latestByVenture.set(snapshot.ventureId, snapshot);
-      }
+    if (!config) {
+      throw new ApiError(400, "scope inválido", {
+        field: "scope",
+        rule: "enum",
+      });
     }
 
-    const latestSnapshots = [...latestByVenture.values()];
-    const totalInvested = ventures.reduce(
-      (total, venture) => total + venture.initialValue,
-      0,
+    const ventures = this.venturesService
+      .getAllIncludingArchived()
+      .filter(config.matches);
+
+    if (ventures.length === 0) {
+      throw new ApiError(404, "Sem investimentos para exportar", { scope });
+    }
+
+    const investments = ventures.map((venture) =>
+      toExportInvestment(this.snapshotsService.tracking(venture.id)),
     );
-    const currentTotalBalance = latestSnapshots.reduce(
-      (total, snapshot) => total + snapshot.currentTotalValue,
-      0,
-    );
-    const totalGrossProfit = latestSnapshots.reduce(
-      (total, snapshot) => total + snapshot.grossProfit,
-      0,
-    );
-    const overallProfitabilityPercentage =
-      totalInvested > 0 ? (totalGrossProfit / totalInvested) * 100 : 0;
-    const categoryTotal = (category: Venture["category"]): number =>
-      ventures
-        .filter((venture) => venture.category === category)
-        .reduce(
-          (total, venture) =>
-            total + (latestByVenture.get(venture.id)?.currentTotalValue ?? 0),
-          0,
-        );
-    const lastUpdated =
-      latestSnapshots.length > 0
-        ? new Date(
-            Math.max(
-              ...latestSnapshots.map((snapshot) =>
-                snapshot.createdAt.getTime(),
-              ),
-            ),
-          )
-        : new Date();
+    const exportedAt = new Date();
+    const date = toDateOnly(exportedAt);
 
     return {
-      totalInvested,
-      currentTotalBalance,
-      totalGrossProfit,
-      overallProfitabilityPercentage,
-      fixedIncomeTotal: categoryTotal("FIXED"),
-      variableIncomeTotal: categoryTotal("VARIABLE"),
-      lastUpdated,
+      filename: `${date}_${scope}.${format}`,
+      contentType: CONTENT_TYPES[format],
+      content: this.render(investments, {
+        scope,
+        format,
+        date,
+        exportedAt,
+        label: config.label,
+      }),
     };
+  }
+
+  private render(
+    investments: IExportInvestment[],
+    context: {
+      scope: ExportServiceInput["scope"];
+      format: ExportFormat;
+      date: string;
+      exportedAt: Date;
+      label: string;
+    },
+  ): string {
+    if (context.format === "json") {
+      return toExportJson({
+        exportedAt: context.exportedAt.toISOString(),
+        scope: context.scope,
+        investments,
+      });
+    }
+
+    if (context.format === "csv") {
+      return toExportCsv(investments);
+    }
+
+    return toExportMarkdown(investments, {
+      label: context.label,
+      date: context.date,
+    });
   }
 }

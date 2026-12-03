@@ -42,10 +42,17 @@
             <span>Limpar filtros</span>
         </a>
         <% } %>
-        <button type="button" class="venture-toolbar__button">
-            <i class="bi bi-download" aria-hidden="true"></i>
-            <span>Exportar</span>
-        </button>
+        <div class="dropdown">
+            <button type="button" class="venture-toolbar__button dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-download" aria-hidden="true"></i>
+                <span>Exportar</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="/api/export/json?scope=tesouro-direto">JSON</a></li>
+                <li><a class="dropdown-item" href="/api/export/csv?scope=tesouro-direto">CSV</a></li>
+                <li><a class="dropdown-item" href="/api/export/md?scope=tesouro-direto">MD</a></li>
+            </ul>
+        </div>
         <button type="button" class="venture-toolbar__button">
             <i class="bi bi-upload" aria-hidden="true"></i>
             <span>Importar</span>

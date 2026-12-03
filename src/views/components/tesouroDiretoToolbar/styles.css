@@ -40,6 +40,14 @@
   margin-left: auto;
 }
 
+.venture-toolbar__actions .dropdown {
+  position: relative;
+}
+
+.venture-toolbar__actions .dropdown-menu {
+  min-width: 8rem;
+}
+
 .venture-toolbar__button {
   display: inline-flex;
   align-items: center;

@@ -10,6 +10,8 @@ import { SnapshotsService } from "@/src/api/services/snapshots/snapshots.service
 import { PortfolioService } from "@/src/api/services/portfolio/portfolio.service";
 import { SnapshotsController } from "@/src/api/controllers/snapshots";
 import { VenturesController } from "@/src/api/controllers/ventures";
+import { ExportService } from "@/src/api/services/export/export.service";
+import { ExportController } from "@/src/api/controllers/export";
 import { log, withRequestLog } from "@/src/utils/logs";
 import { staticAssetRoutes } from "@/src/utils/staticAssets";
 
@@ -33,6 +35,8 @@ const portfolioService = new PortfolioService({
 const viewsController = new ViewsController(eta, portfolioService);
 const snapshotsController = new SnapshotsController(snapshotsService);
 const venturesController = new VenturesController(venturesService);
+const exportService = new ExportService({ venturesService, snapshotsService });
+const exportController = new ExportController(exportService);
 
 const server = Bun.serve({
   port,
@@ -58,6 +62,13 @@ const server = Bun.serve({
       POST: withRequestLog("json", (req) => venturesController.create(req)),
       DELETE: withRequestLog("json", (req) => venturesController.remove(req)),
     },
+    "/api/export/json": withRequestLog("file", (req) =>
+      exportController.json(req),
+    ),
+    "/api/export/csv": withRequestLog("file", (req) =>
+      exportController.csv(req),
+    ),
+    "/api/export/md": withRequestLog("file", (req) => exportController.md(req)),
     ...staticAssetRoutes,
     "/*": withRequestLog("render", () => viewsController.notFound()),
   },
