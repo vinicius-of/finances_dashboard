@@ -27,12 +27,12 @@
                         <input class="form-control" id="registerSnapshotDate" name="referenceDate" type="date" required>
                     </div>
                     <div class="mb-0">
-                        <label class="form-label" for="registerSnapshotNotes">Nota</label>
+                        <label class="form-label" for="registerSnapshotNotes" id="registerSnapshotNotesLabel">Nota</label>
                         <textarea class="form-control" id="registerSnapshotNotes" name="notes" rows="3" maxlength="280" placeholder="Observações do registro (opcional)"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-outline-secondary" data-cancel data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-outline-primary" data-action="register">Registrar</button>
                     <button type="submit" class="btn btn-primary" data-action="register-next">Registrar e próximo</button>
                 </div>

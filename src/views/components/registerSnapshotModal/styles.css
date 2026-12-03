@@ -22,3 +22,28 @@
 .register-snapshot__form .modal-footer {
   gap: 0.5rem;
 }
+
+.register-snapshot__cancel--danger {
+  --bs-btn-color: var(--app-danger);
+  --bs-btn-border-color: var(--app-danger);
+  --bs-btn-hover-color: var(--app-white);
+  --bs-btn-hover-bg: var(--app-danger);
+  --bs-btn-hover-border-color: var(--app-danger);
+  --bs-btn-active-color: var(--app-white);
+  --bs-btn-active-bg: var(--app-danger);
+  --bs-btn-active-border-color: var(--app-danger);
+  --bs-btn-focus-shadow-rgb: 200, 62, 43;
+}
+
+.register-snapshot__submit--filled {
+  --bs-btn-color: var(--app-white);
+  --bs-btn-bg: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+  --bs-btn-hover-color: var(--app-white);
+  --bs-btn-hover-bg: #1f3d30;
+  --bs-btn-hover-border-color: #1f3d30;
+  --bs-btn-active-color: var(--app-white);
+  --bs-btn-active-bg: #1f3d30;
+  --bs-btn-active-border-color: #1f3d30;
+  --bs-btn-focus-shadow-rgb: 44, 87, 69;
+}
