@@ -19,6 +19,7 @@ ID nova: siga a sequência global do `INDEX.md` (formato `MEM-<AAAA>-<NNN>`).
 | 8   | MEM-2026-036 | Botão e modal "Novo investimento"             | Interface | Ativa  | 2026-11-16    |
 | 9   | MEM-2026-038 | Linha arquivada e modal "Arquivar"            | Interface | Ativa  | 2026-11-18    |
 | 10  | MEM-2026-040 | Página de Rendas Fixas e componentes          | Interface | Ativa  | 2026-12-03    |
+| 11  | MEM-2026-041 | Página de Ações e componentes                 | Interface | Ativa  | 2026-12-03    |
 
 ## MEM-2026-021 — Shell de views SSR com ETA (layout + partial + controller) {#mem-2026-021}
 
@@ -330,3 +331,32 @@ A página `/rendas-fixas` replica o fluxo do Tesouro Direto (toolbar com busca/i
 - `src/views/views.controller.ts`, `index.ts`, `src/utils/staticAssets.ts`
 - `#mem-2026-028`, `#mem-2026-029`, `#mem-2026-031`, `#mem-2026-038`, `#mem-2026-039`
 - `.agents/plans/add-fixed-income-page.md`
+
+## MEM-2026-041 — Página de Ações e componentes {#mem-2026-041}
+
+- **Tipo**: Interface
+- **Status**: Ativa
+- **Criada em**: 2026-12-03
+- **Atualizada em**: 2026-12-03
+- **Tags**: `views`, `acoes`, `stock`, `fii`, `renda-variavel`, `eta`, `toolbar`, `tabela`
+- **Fonte**: `src/views/acoes/`, `src/views/views.controller.ts`, `index.ts`, `src/utils/staticAssets.ts`
+
+### Descrição
+
+A página `/acoes` replica o fluxo do Tesouro/Rendas Fixas para renda variável (`STOCK` e `FII`), com colunas e filtros adaptados: `Quantidade`/`Preço unitário` na tabela, filtro por `Tipo` e ordenação por `Montante`/`Preço total`.
+
+### Detalhes
+
+- `acoes/index.ts` exporta `ACOES_TYPES: VentureType[]` (`STOCK`, `FII`) além da config da página.
+- `acoes/components/acoesTable/`: cópia adaptada da tabela (colunas `Quantidade` e `Preço unitário` no lugar de `Indexador`/`Expiração`), scripts `menu.js`/`records.js` compartilhados; `index.ts` exporta `toAcoesTableRow`, que usa guard `category === "VARIABLE"` para ler `quantity`/`unitPrice` e reutiliza `toTesouroDiretoRecordRows`.
+- `acoes/components/acoesToolbar/`: `state.ts` **próprio** (não reusa o do Tesouro) com `search` + `type` (`STOCK`/`FII`) e sort `amount`/`totalPrice` (`venture.totalPrice`), arquivados sempre ao final; `view.eta` com `action="/acoes"`, seletor de `Tipo`, botões `Montante`/`Preço total` e export `scope=acoes`.
+- `IAcoesTableRow` adicionado em `src/views/types.ts`; `IPageRenderOptions` (`rows`/`toolbar`) passou a aceitar as variantes de Ações.
+- `ViewsController.acoes(req?)` lista `listTracking({ types: ACOES_TYPES })`, aplica toolbar e `emptyMessage`; rota `/acoes` passa `req`; `viewStyles` inclui `acoesTable`/`acoesToolbar`. Modais, toast e exportação compartilhados.
+- Testes: `acoesTable/index.test.ts` (`toAcoesTableRow`) e `acoesToolbar/state.test.ts` (filtro por tipo, sort por preço total, arquivados ao final).
+
+### Referências
+
+- `src/views/acoes/{index.ts,view.eta,styles.css}`, `src/views/acoes/components/`
+- `src/views/views.controller.ts`, `index.ts`, `src/utils/staticAssets.ts`, `src/views/types.ts`
+- `#mem-2026-028`, `#mem-2026-029`, `#mem-2026-038`, `#mem-2026-039`, `#mem-2026-040`
+- `.agents/plans/add-stocks-page.md`

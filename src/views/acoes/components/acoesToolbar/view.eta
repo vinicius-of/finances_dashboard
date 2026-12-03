@@ -1,0 +1,60 @@
+<form class="venture-toolbar" method="get" action="/acoes" role="search" aria-label="Filtros e ações da tabela">
+    <div class="venture-toolbar__filters">
+        <label class="venture-toolbar__field" for="venture-toolbar-search">
+            <span class="visually-hidden">Nome do investimento</span>
+            <input id="venture-toolbar-search" class="form-control form-control-sm venture-toolbar__search" type="search" name="search" value="<%= it.state.search %>" placeholder="Buscar investimento">
+        </label>
+        <label class="venture-toolbar__field" for="venture-toolbar-type">
+            <span class="visually-hidden">Tipo</span>
+            <select id="venture-toolbar-type" class="form-select form-select-sm venture-toolbar__select" name="type">
+                <option value="">Todos os tipos</option>
+                <% it.typeOptions.forEach((option) => { %>
+                <option value="<%= option.value %>"<% if (option.value === it.state.type) { %> selected<% } %>><%= option.label %></option>
+                <% }) %>
+            </select>
+        </label>
+        <button type="submit" class="venture-toolbar__button venture-toolbar__button--primary">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span>Filtrar</span>
+        </button>
+    </div>
+    <% if (it.state.sort !== "amount") { %>
+    <input type="hidden" name="sort" value="<%= it.state.sort %>">
+    <% } %>
+    <% if (it.state.dir !== "desc") { %>
+    <input type="hidden" name="dir" value="<%= it.state.dir %>">
+    <% } %>
+    <div class="venture-toolbar__sort">
+        <a class="venture-toolbar__button<% if (it.state.sort === "amount") { %> venture-toolbar__button--active<% } %>" href="<%= it.links.amountHref %>"<% if (it.state.sort === "amount") { %> aria-current="true"<% } %>>
+            <i class="bi <%= it.state.sort === "amount" ? (it.state.dir === "desc" ? "bi-sort-down" : "bi-sort-up") : "bi-arrow-down-up" %>" aria-hidden="true"></i>
+            <span>Montante</span>
+        </a>
+        <a class="venture-toolbar__button<% if (it.state.sort === "totalPrice") { %> venture-toolbar__button--active<% } %>" href="<%= it.links.totalPriceHref %>"<% if (it.state.sort === "totalPrice") { %> aria-current="true"<% } %>>
+            <i class="bi <%= it.state.sort === "totalPrice" ? (it.state.dir === "desc" ? "bi-sort-down" : "bi-sort-up") : "bi-arrow-down-up" %>" aria-hidden="true"></i>
+            <span>Preço total</span>
+        </a>
+    </div>
+    <div class="venture-toolbar__actions">
+        <% if (it.hasActiveFilters) { %>
+        <a class="venture-toolbar__button" href="<%= it.links.clearHref %>">
+            <i class="bi bi-x-circle" aria-hidden="true"></i>
+            <span>Limpar filtros</span>
+        </a>
+        <% } %>
+        <div class="dropdown">
+            <button type="button" class="venture-toolbar__button dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-download" aria-hidden="true"></i>
+                <span>Exportar</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="/api/export/json?scope=acoes">JSON</a></li>
+                <li><a class="dropdown-item" href="/api/export/csv?scope=acoes">CSV</a></li>
+                <li><a class="dropdown-item" href="/api/export/md?scope=acoes">MD</a></li>
+            </ul>
+        </div>
+        <button type="button" class="venture-toolbar__button">
+            <i class="bi bi-upload" aria-hidden="true"></i>
+            <span>Importar</span>
+        </button>
+    </div>
+</form>

@@ -44,3 +44,17 @@ export interface ITesouroDiretoTableRow {
   archived: boolean;
   records: ITesouroDiretoRecordRow[];
 }
+
+export interface IAcoesTableRow {
+  id: string;
+  name: string;
+  internalCode?: string;
+  typeLabel: string;
+  quantityLabel: string;
+  unitPriceLabel: string;
+  amountLabel: string;
+  profitabilityLabel: string;
+  profitabilityTrend: ProfitabilityTrend;
+  archived: boolean;
+  records: ITesouroDiretoRecordRow[];
+}

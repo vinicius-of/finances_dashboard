@@ -1,4 +1,7 @@
+import { VentureType } from "@/contracts";
 import type { IPageViewConfig } from "@/src/views/types";
+
+export const ACOES_TYPES: VentureType[] = [VentureType.STOCK, VentureType.FII];
 
 export const acoes = {
   key: "acoes",

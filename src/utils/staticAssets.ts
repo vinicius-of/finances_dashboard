@@ -7,6 +7,8 @@ import { tesouroDiretoTable } from "@/src/views/components/tesouroDiretoTable";
 import { tesouroDiretoToolbar } from "@/src/views/components/tesouroDiretoToolbar";
 import { rendasFixasTable } from "@/src/views/rendasFixas/components/rendasFixasTable";
 import { rendasFixasToolbar } from "@/src/views/rendasFixas/components/rendasFixasToolbar";
+import { acoesTable } from "@/src/views/acoes/components/acoesTable";
+import { acoesToolbar } from "@/src/views/acoes/components/acoesToolbar";
 import { newVentureModal } from "@/src/views/components/newVentureModal";
 import { registerSnapshotModal } from "@/src/views/components/registerSnapshotModal";
 import { deleteSnapshotModal } from "@/src/views/components/deleteSnapshotModal";
@@ -28,6 +30,8 @@ const viewStyles = [
   tesouroDiretoToolbar,
   rendasFixasTable,
   rendasFixasToolbar,
+  acoesTable,
+  acoesToolbar,
   newVentureModal,
   registerSnapshotModal,
   deleteSnapshotModal,

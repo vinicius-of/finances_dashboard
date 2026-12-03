@@ -154,22 +154,24 @@ Funções auxiliares reutilizáveis:
 
 Cada view vive em seu próprio diretório com `view.eta`, `styles.css` e `index.ts` (configuração exportada diretamente pelo diretório):
 
-| Diretório/Arquivo                            | Finalidade                                                                                                                             |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `layout/`                                    | Shell compartilhado (`view.eta`, `styles.css`, `index.ts`)                                                                             |
-| `components/menu/`                           | Menu lateral (`view.eta`, `styles.css`, `index.ts`)                                                                                    |
-| `components/tesouroDiretoTable/`             | Tabela de investimentos do Tesouro Direto (`view.eta`, `styles.css`, `index.ts` + mapper)                                              |
-| `components/tesouroDiretoToolbar/`           | Barra de filtros, ordenação e ações do Tesouro Direto (`view.eta`, `styles.css`, `index.ts`, `state.ts` + testes)                      |
-| `tesouroDireto/`                             | Página Tesouro Direto (`view.eta`, `styles.css`, `index.ts`)                                                                           |
-| `rendasFixas/`                               | Página Rendas Fixas — CDB, LCI, LCA e CRA (`view.eta`, `styles.css`, `index.ts` com `RENDAS_FIXAS_TYPES`)                              |
-| `rendasFixas/components/rendasFixasTable/`   | Tabela de investimentos de Rendas Fixas (cópia adaptada de `tesouroDiretoTable`; `index.ts` re-exporta `toRendasFixasTableRow`)        |
-| `rendasFixas/components/rendasFixasToolbar/` | Barra de filtros, ordenação e ações de Rendas Fixas (`action="/rendas-fixas"`, `scope=rendas-fixas`; re-exporta `state.ts` do Tesouro) |
-| `acoes/`                                     | Página Ações (`view.eta`, `styles.css`, `index.ts`)                                                                                    |
-| `types.ts`                                   | Contratos de configuração das views (`IViewConfig`, `IPageViewConfig`, `NavItem`) e tipos de linha (`ITesouroDiretoTableRow`)          |
-| `index.ts`                                   | Barrel das views/configurações                                                                                                         |
-| `views.controller.ts`                        | Controller SSR (`ViewsController`, `NAV_ITEMS`, `NavKey`)                                                                              |
-| `views.test.ts`                              | Testes do controller de views                                                                                                          |
-| `errorViews/`                                | Templates de erro (`error.403.eta`, `error.404.eta`, `error.500.eta`)                                                                  |
+| Diretório/Arquivo                            | Finalidade                                                                                                                                      |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout/`                                    | Shell compartilhado (`view.eta`, `styles.css`, `index.ts`)                                                                                      |
+| `components/menu/`                           | Menu lateral (`view.eta`, `styles.css`, `index.ts`)                                                                                             |
+| `components/tesouroDiretoTable/`             | Tabela de investimentos do Tesouro Direto (`view.eta`, `styles.css`, `index.ts` + mapper)                                                       |
+| `components/tesouroDiretoToolbar/`           | Barra de filtros, ordenação e ações do Tesouro Direto (`view.eta`, `styles.css`, `index.ts`, `state.ts` + testes)                               |
+| `tesouroDireto/`                             | Página Tesouro Direto (`view.eta`, `styles.css`, `index.ts`)                                                                                    |
+| `rendasFixas/`                               | Página Rendas Fixas — CDB, LCI, LCA e CRA (`view.eta`, `styles.css`, `index.ts` com `RENDAS_FIXAS_TYPES`)                                       |
+| `rendasFixas/components/rendasFixasTable/`   | Tabela de investimentos de Rendas Fixas (cópia adaptada de `tesouroDiretoTable`; `index.ts` re-exporta `toRendasFixasTableRow`)                 |
+| `rendasFixas/components/rendasFixasToolbar/` | Barra de filtros, ordenação e ações de Rendas Fixas (`action="/rendas-fixas"`, `scope=rendas-fixas`; re-exporta `state.ts` do Tesouro)          |
+| `acoes/`                                     | Página Ações — renda variável STOCK/FII (`view.eta`, `styles.css`, `index.ts` com `ACOES_TYPES`)                                                |
+| `acoes/components/acoesTable/`               | Tabela de Ações (cópia adaptada; colunas Quantidade e Preço unitário; `index.ts` exporta `toAcoesTableRow`)                                     |
+| `acoes/components/acoesToolbar/`             | Barra de filtros/ordenação de Ações (filtro por Tipo, sort Montante/Preço total, `scope=acoes`; `state.ts` próprio + testes)                    |
+| `types.ts`                                   | Contratos de configuração das views (`IViewConfig`, `IPageViewConfig`, `NavItem`) e tipos de linha (`ITesouroDiretoTableRow`, `IAcoesTableRow`) |
+| `index.ts`                                   | Barrel das views/configurações                                                                                                                  |
+| `views.controller.ts`                        | Controller SSR (`ViewsController`, `NAV_ITEMS`, `NavKey`)                                                                                       |
+| `views.test.ts`                              | Testes do controller de views                                                                                                                   |
+| `errorViews/`                                | Templates de erro (`error.403.eta`, `error.404.eta`, `error.500.eta`)                                                                           |
 
 **Regras**:
 
@@ -182,6 +184,7 @@ Cada view vive em seu próprio diretório com `view.eta`, `styles.css` e `index.
 - A toolbar do Tesouro Direto aplica filtros e ordenação **no servidor** via query string (`search`, `indexer`, `sort`, `dir`), sem JavaScript; `state.ts` concentra parse, filtro, ordenação e links canônicos. Exportar/Importar são botões inertes.
 - A página do Tesouro Direto renderiza dados reais: `ViewsController(eta, portfolio)` recebe um `IPPortfolioTrackingReader` e consulta `listTracking({ type: TREASURY })`; o wiring (`index.ts`) liga repositórios → `VenturesService`/`SnapshotsService` → `PortfolioService`.
 - A página de Rendas Fixas replica o fluxo do Tesouro para `CDB`/`LCI`/`LCA`/`CRA`: `ViewsController.rendasFixas(req)` consulta `listTracking({ types: RENDAS_FIXAS_TYPES })`; os componentes `rendasFixasTable`/`rendasFixasToolbar` são cópias adaptadas (template/CSS próprios, re-export da lógica pura: `toTesouroDiretoTableRow`, `state.ts`), enquanto os scripts `menu.js`/`records.js` e os modais (registrar, excluir, arquivar, novo investimento) e o toast são compartilhados.
+- A página de Ações replica o fluxo para renda variável (`STOCK`/`FII`): `ViewsController.acoes(req)` consulta `listTracking({ types: ACOES_TYPES })`; `acoesTable`/`acoesToolbar` têm template/CSS e `state.ts` próprios (filtro por **Tipo**, ordenação por **Montante**/**Preço total** via `venture.totalPrice`, export `scope=acoes`), com colunas `Quantidade`/`Preço unitário` no lugar de `Indexador`/`Expiração`. Reutiliza `toTesouroDiretoRecordRows`, scripts e modais.
 
 ---
 

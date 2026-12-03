@@ -44,3 +44,4 @@ Registro central das memórias do projeto. A sequência de IDs (`MEM-<AAAA>-<NNN
 | MEM-2026-038 | VIEWS_MEMORY.md        | Linha arquivada e modal "Arquivar"                             | Interface | Ativa  | 2026-11-18 |
 | MEM-2026-039 | SERVICES_MEMORY.md     | Exportação de investimentos (JSON, CSV e MD)                   | Contrato  | Ativa  | 2026-11-19 |
 | MEM-2026-040 | VIEWS_MEMORY.md        | Página de Rendas Fixas e componentes                           | Interface | Ativa  | 2026-12-03 |
+| MEM-2026-041 | VIEWS_MEMORY.md        | Página de Ações e componentes                                  | Interface | Ativa  | 2026-12-03 |

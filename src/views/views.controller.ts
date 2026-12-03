@@ -32,8 +32,21 @@ import {
   toRendasFixasTableRow,
 } from "@/src/views/rendasFixas/components/rendasFixasTable";
 import { rendasFixasToolbar } from "@/src/views/rendasFixas/components/rendasFixasToolbar";
-import { acoes } from "@/src/views/acoes";
+import { acoes, ACOES_TYPES } from "@/src/views/acoes";
+import {
+  acoesTable,
+  toAcoesTableRow,
+} from "@/src/views/acoes/components/acoesTable";
+import {
+  acoesToolbar,
+  applyToolbarState as applyAcoesToolbarState,
+  hasActiveFilters as hasAcoesFilters,
+  parseToolbarState as parseAcoesToolbarState,
+  toToolbarView as toAcoesToolbarView,
+} from "@/src/views/acoes/components/acoesToolbar";
+import type { IAcoesToolbarView } from "@/src/views/acoes/components/acoesToolbar";
 import type {
+  IAcoesTableRow,
   IPageViewConfig,
   ITesouroDiretoTableRow,
   NavItem,
@@ -70,8 +83,8 @@ const PAGES: Record<NavKey, IPageViewConfig> = {
 };
 
 interface IPageRenderOptions {
-  rows?: ITesouroDiretoTableRow[];
-  toolbar?: ITesouroDiretoToolbarView;
+  rows?: (ITesouroDiretoTableRow | IAcoesTableRow)[];
+  toolbar?: ITesouroDiretoToolbarView | IAcoesToolbarView;
   ventureModal?: INewVentureModalView;
   emptyMessage?: string;
   extraStyles?: string[];
@@ -141,8 +154,30 @@ export class ViewsController {
     });
   }
 
-  acoes(): Response {
-    return this.render(PAGES["acoes"]);
+  acoes(req?: Request): Response {
+    const page = PAGES["acoes"];
+    const url = new URL(req?.url ?? "http://localhost/acoes");
+    const state = parseAcoesToolbarState(url.searchParams);
+    const trackings = this.portfolio.listTracking({ types: ACOES_TYPES });
+    const rows = applyAcoesToolbarState(trackings, state).map(toAcoesTableRow);
+
+    return this.render(page, {
+      rows,
+      toolbar: toAcoesToolbarView(trackings, state, page.href),
+      ventureModal: toNewVentureModalView("acoes"),
+      emptyMessage: hasAcoesFilters(state)
+        ? "Nenhum investimento encontrado."
+        : "Nenhum investimento cadastrado.",
+      extraStyles: [
+        acoesToolbar.style,
+        acoesTable.style,
+        newVentureModal.style,
+        registerSnapshotModal.style,
+        deleteSnapshotModal.style,
+        archiveVentureModal.style,
+        toastView.style,
+      ],
+    });
   }
 
   notFound(): Response {

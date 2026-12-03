@@ -49,7 +49,7 @@ const server = Bun.serve({
     "/rendas-fixas": withRequestLog("render", (req) =>
       viewsController.rendasFixas(req),
     ),
-    "/acoes": withRequestLog("render", () => viewsController.acoes()),
+    "/acoes": withRequestLog("render", (req) => viewsController.acoes(req)),
     "/api/health": withRequestLog("json", () =>
       Response.json({ status: "ok" }),
     ),
